@@ -6,6 +6,9 @@
 export const still = (folder: string, n = 1, tall = false) => `/media/${folder}/${String(n).padStart(2, "0")}${tall ? "-tall" : ""}.webp`;
 export const loop = (folder: string) => ({ desktop: `/media/${folder}/loop.mp4`, phone: `/media/${folder}/loop-phone.mp4` });
 
+/** The address search engines and shared links use. */
+export const SITE = "https://www.zorxmedia.com";
+
 /** Fill these in and every link, row and the brief form switches on. */
 export const contact: { email: string | null; instagram: string | null; linkedin: string | null; location: string | null } = {
   email: null,

@@ -5,7 +5,7 @@ import { Sticker } from "@/components/site/Sticker";
 import { getProjects } from "@/lib/content/projects";
 import { WorkGrid } from "@/components/work/WorkGrid";
 
-export const metadata: Metadata = { title: "Work" };
+export const metadata: Metadata = { title: "Work", description: "Video, photography, drone and social media projects by ZORX Media." };
 
 export default function Page() {
   return (

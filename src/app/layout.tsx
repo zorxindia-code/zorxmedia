@@ -7,6 +7,7 @@ import { IntroLoader } from "@/components/layout/IntroLoader";
 import { PageLoader } from "@/components/layout/PageLoader";
 import { LabProbe } from "@/components/lab/LabProbe";
 import { Dock } from "@/components/site/Dock";
+import { SITE } from "@/lib/content/site";
 import { MediaProvider } from "@/providers/MediaProvider";
 import { TransitionProvider } from "@/providers/TransitionProvider";
 import "./globals.css";
@@ -14,9 +15,14 @@ import "./globals.css";
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "block" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: "ZORX Media", url: "./" },
+  twitter: { card: "summary_large_image" },
   title: { default: "ZORX Media", template: "%s | ZORX Media" },
   description: "ZORX Media makes video, photography, drone and social media content.",
-  robots: { index: false, follow: false },
+  // Only the real site is for search engines, never a preview or a local build.
+  robots: process.env.VERCEL_ENV === "production" ? { index: true, follow: true } : { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: "#ffffff" };
 

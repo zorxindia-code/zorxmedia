@@ -11,7 +11,7 @@ import { Logo } from "@/components/site/Logo";
 import { Sticker } from "@/components/site/Sticker";
 import { reel } from "@/lib/content/site";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = { title: "About", description: "A small crew that plans, shoots and edits video, photography, drone and social media content." };
 
 const crafts = ["Direction", "Camera", "Operating", "Crew", "Grip", "Sound", "Lenses", "Scouting"];
 const values = [

@@ -4,7 +4,7 @@ import { BriefForm } from "@/components/site/BriefForm";
 import { CycleWord } from "@/components/site/Cycle";
 import { contact } from "@/lib/content/site";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = { title: "Contact", description: "Tell ZORX Media what you want to make." };
 
 const rows = [
   { name: "Email", value: contact.email, href: contact.email && `mailto:${contact.email}` },

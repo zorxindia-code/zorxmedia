@@ -18,7 +18,8 @@ export const dynamicParams = false;
 export const generateStaticParams = () => projects.map(({ slug }) => ({ slug }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return { title: projects.find((p) => p.slug === slug)?.title };
+  // Samples, not client work: keep them out of search results until real projects replace them.
+  return { title: projects.find((p) => p.slug === slug)?.title, robots: { index: false, follow: true } };
 }
 
 export default async function Page({ params }: Props) {
