@@ -72,7 +72,7 @@ export default function Page() {
       <div className="pt-[var(--section)]">
         <GrowBand folder="projects/amber-stage" motion alt="A concert crowd under yellow light" />
       </div>
-      <CallToAction title="Come and make something" sticker="operator" />
+      <CallToAction title="Come and make something" sticker="cameraman" />
     </main>
   );
 }

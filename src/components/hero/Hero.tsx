@@ -5,17 +5,14 @@ import { DragStickers } from "./DragStickers";
 import { ObjectTrail, type TrailHandle } from "@/components/motion/ObjectTrail";
 import { Scene } from "@/components/motion/Scene";
 import { Media } from "@/components/media/Media";
-import { Logo } from "@/components/site/Logo";
-import { reel, stickers as objects } from "@/lib/content/site";
+import { showreel } from "@/lib/content/site";
 import { gsap } from "@/lib/motion/gsap";
 import { clamp01, easeInOutCubic, lerp, lerpRect, placeRect, rectOf, type Rect } from "@/lib/motion/rect";
-import { scroll } from "@/lib/motion/scroll";
 import { ease } from "@/lib/motion/tokens";
 import { useMotion } from "@/lib/motion/useMotion";
 import { transition } from "@/lib/transition/engine";
 import { useFilm } from "@/providers/MediaProvider";
 
-const SEEN = "zx:intro";
 const letters = (word: string) =>
   [...word].map((c, i) => (
     <span key={i} className="zx-ch-mask">
@@ -23,12 +20,10 @@ const letters = (word: string) =>
     </span>
   ));
 
-/** Desktop, once per session. Progress is real; `min` only gives the intro time to read. */
-const MIN = 2200;
-const MAX = 4500;
-
-/** Lines, caption and stickers arrive. `unit` is the length of one beat. */
-function settle(tl: gsap.core.Timeline, root: HTMLElement, at: number, unit: number) {
+/** Lines, caption and stickers arrive, in real time, so stopping mid-scroll never leaves a line half drawn. */
+function settle(tl: gsap.core.Timeline, root: HTMLElement) {
+  const at = 0;
+  const unit = 0.55;
   // Hidden from the start: only the first tween of a stagger renders early by itself.
   gsap.set(root.querySelectorAll(".zx-pin__turn"), { scale: 0.3, autoAlpha: 0 });
   tl.fromTo(root.querySelector(".is-left"), { scaleX: 0 }, { scaleX: 1, duration: unit, ease: "power2.in" }, at)
@@ -42,132 +37,33 @@ export function Hero() {
   const studio = useRef<HTMLDivElement>(null);
   const trail = useRef<TrailHandle>(null);
   const progress = useRef(0);
-  const counter = useRef<HTMLDivElement>(null);
-  const busy = useRef(false);
-  const wantsIntro = useRef<boolean | undefined>(undefined);
-  const stop = useRef<() => void>(undefined);
   const openFilm = useFilm();
   const [hint, setHint] = useState(true);
 
-  const intro = useCallback(() => {
-    const root = stage.current;
-    const count = counter.current;
-    if (!root || !count || busy.current) return;
-    busy.current = true;
-    const doc = document.documentElement;
-    const chars = [...root.querySelectorAll<HTMLElement>(".zx-letter")];
-    const frame = root.querySelector<HTMLElement>(".zx-hero__frame")!;
-    const unlock = scroll.lock();
-    const digits = [...count.querySelectorAll<HTMLElement>("[data-digit]")];
-    const mark2 = count.querySelector<HTMLElement>(".zx-intro__logo")!;
-    const fill = count.querySelector<HTMLElement>(".zx-intro__fill")!;
-
-    // Real progress: each asset that has decoded, plus fonts.
-    let done = 0;
-    const total = objects.length + 1;
-    const mark = () => void (done += 1);
-    objects.forEach((o) => {
-      const img = new Image();
-      img.src = o.src;
-      img.decode().then(mark, mark);
+  // Open with a few objects already in play, once the page is in view and at rest.
+  useEffect(() => {
+    const timers: number[] = [];
+    const count = window.innerWidth < 900 ? 3 : 7;
+    const off = transition.whenLanded(() => {
+      for (let i = 0; i < count; i++)
+        timers.push(
+          window.setTimeout(() => {
+            const root = stage.current;
+            if (!root || window.scrollY > 40) return;
+            const p = i / (count - 1);
+            trail.current?.stamp(root.clientWidth * lerp(0.24, 0.76, p), window.innerHeight * (0.37 + Math.sin(p * Math.PI * 2.2) * 0.1));
+          }, 150 + i * 90),
+        );
     });
-    document.fonts.ready.then(mark);
-
-    gsap.set(chars, { yPercent: 140 });
-    gsap.set(frame, { autoAlpha: 0 });
-    delete doc.dataset.intro;
-
-    const began = performance.now();
-    let value = 0;
-    let shown = false;
-    let stamped = 0;
-
-    const finish = () => {
-      gsap.ticker.remove(step);
-      const tl = gsap.timeline({ onComplete: end });
-      tl.to(mark2, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.55, ease: "power3.inOut" }, 0);
-      if (shown) tl.to(digits, { yPercent: -120, duration: 0.5, ease: "power3.in", stagger: 0.07 }, 0);
-      const t = shown ? 0.32 : 0;
-      tl.to(chars, { yPercent: 0, duration: 0.9, ease: ease.out, stagger: 0.05 }, t);
-      tl.to(frame, { autoAlpha: 1, duration: 0.6 }, t + 0.28);
-      running = tl;
-    };
-    let running: gsap.core.Timeline | undefined;
-    const end = () => {
-      gsap.set([...chars, ...digits, mark2, fill], { clearProps: "all" });
-      gsap.set(frame, { clearProps: "opacity,visibility" });
-      count.hidden = true;
-      unlock();
-      busy.current = false;
-      stop.current = undefined;
-    };
-    const step = (_t: number, delta: number) => {
-      const ms = performance.now() - began;
-      const goal = ms > MAX ? 100 : Math.min(done / total, ms / MIN) * 100;
-      if (!shown) {
-        shown = true;
-        count.hidden = false;
-      }
-      value += (goal - value) * Math.min(1, (Math.min(delta, 50) / 1000) * (goal >= 100 ? 9 : 5));
-      if (goal >= 100 && value > 99) value = 100;
-      const text = String(Math.floor(value)).padStart(1, "0");
-      digits.forEach((d, i) => (d.textContent = text[i] ?? ""));
-      fill.style.clipPath = `inset(${100 - value}% 0 0 0)`;
-      // Objects land along a curve as the count climbs.
-      const due = Math.floor(value / 10);
-      while (stamped < due) {
-        const p = stamped / 9;
-        trail.current?.stamp(root.clientWidth * lerp(0.22, 0.78, p), root.clientHeight * (0.36 + Math.sin(p * Math.PI * 2.4) * 0.12));
-        stamped += 1;
-      }
-      if (value >= 100) finish();
-    };
-    gsap.ticker.add(step);
-    stop.current = () => {
-      gsap.ticker.remove(step);
-      running?.kill();
-      end();
+    return () => {
+      off();
+      timers.forEach(clearTimeout);
     };
   }, []);
 
-  useEffect(() => {
-    const doc = document.documentElement;
-    // Kept in a ref because development mode mounts twice.
-    wantsIntro.current ??= doc.dataset.intro === "pending";
-    const first = wantsIntro.current;
-    if (first) {
-      try {
-        sessionStorage.setItem(SEEN, "1");
-      } catch {}
-      intro();
-    }
-    // Without the preloader, open with a few objects already in play.
-    const timers: number[] = [];
-    if (!first) {
-      const count = window.innerWidth < 900 ? 3 : 7;
-      const off = transition.whenLanded(() => {
-        for (let i = 0; i < count; i++)
-          timers.push(
-            window.setTimeout(() => {
-              const root = stage.current;
-              if (!root || window.scrollY > 40) return;
-              const p = i / (count - 1);
-              trail.current?.stamp(root.clientWidth * lerp(0.24, 0.76, p), window.innerHeight * (0.37 + Math.sin(p * Math.PI * 2.2) * 0.1));
-            }, 150 + i * 90),
-          );
-      });
-      timers.push(window.setTimeout(off, 5000));
-    }
-    return () => {
-      timers.forEach(clearTimeout);
-      delete doc.dataset.intro;
-      stop.current?.();
-    };
-  }, [intro]);
-
-  // Arriving from another page: the headline rolls in as the card slides.
+  // Arriving from another page or from under the intro loader: the headline rolls in.
   useMotion((root, { entered }) => {
-    if (!transition.busy || transition.incomingY > 0) return;
+    if (!(transition.busy || transition.held) || transition.incomingY > 0) return;
     const roll = gsap.from(root.querySelectorAll(".zx-letter"), { yPercent: 140, duration: 1, ease: ease.out, stagger: 0.05, paused: true, clearProps: "transform" });
     entered(() => roll.play());
   }, stage);
@@ -177,7 +73,7 @@ export function Hero() {
     const mm = gsap.matchMedia();
     mm.add("(max-width: 899px)", () => {
       gsap.from(root.querySelector(".zx-hero__intro"), { autoAlpha: 0, y: 30, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: root, start: "top 80%" } });
-      settle(gsap.timeline({ scrollTrigger: { trigger: root.querySelector(".zx-hero__frame"), start: "top 55%" } }), root, 0, 0.6);
+      settle(gsap.timeline({ scrollTrigger: { trigger: root.querySelector(".zx-hero__frame"), start: "top 55%" } }), root);
     });
   }, studio);
 
@@ -208,12 +104,36 @@ export function Hero() {
         small: parseFloat(getComputedStyle($(".zx-hero__tile")).borderTopLeftRadius),
       };
     };
+    const arrive = gsap.timeline({ paused: true });
+    settle(arrive, root);
+
+    // The frame narrows onto the middle panel of the landscape video, which is the reel
+    // itself. The portrait video then takes over at the same moment of the film.
+    const wide = $<HTMLVideoElement>(".zx-studio__wide video");
+    const tall = $<HTMLVideoElement>(".zx-studio__tall video");
+    let portrait = false;
+    let matching = false;
+    const match = () => {
+      if (!portrait || matching || "portrait" in frame.dataset || tall.paused || tall.readyState < 3) return;
+      matching = true;
+      tall.addEventListener(
+        "seeked",
+        () => {
+          matching = false;
+          if (portrait) frame.dataset.portrait = "";
+        },
+        { once: true },
+      );
+      tall.currentTime = wide.currentTime + 0.04;
+    };
+    tall.addEventListener("playing", match);
+
     const draw = (t: number) => {
       if (!box) measure();
       const { base, tile, slot, big, small } = box!;
       progress.current = t;
       const grow = easeInOutCubic(clamp01(t / 0.4));
-      const shrink = easeInOutCubic(clamp01((t - 0.52) / 0.38));
+      const shrink = easeInOutCubic(clamp01((t - 0.5) / 0.34));
       const r = shrink > 0 ? lerpRect(base, slot, shrink) : lerpRect(tile, base, grow);
       placeRect(frame, base, r, lerp(small, big, grow));
       words[0].style.transform = `translate3d(${lerp(tile.x, base.x, grow) - tile.x}px, 0, 0)`;
@@ -224,14 +144,19 @@ export function Hero() {
           c.style.transform = fall ? `translate3d(0, ${420 * fall * fall}%, 0)` : "";
         }),
       );
+      // The line is drawn once the frame has all but landed, and leaves before it grows.
+      frame.toggleAttribute("data-near", t > 0.45);
+      portrait = t > 0.84;
+      if (portrait) match();
+      else delete frame.dataset.portrait;
+      if (t > 0.8) arrive.play();
+      else if (t < 0.77) arrive.reverse();
       trail.current?.scatter(clamp01(t / 0.42), tile.x + tile.w / 2, tile.y + tile.h / 2);
     };
 
     const state = { t: 0 };
     tl.fromTo(state, { t: 0 }, { t: 1, duration: 1, onUpdate: () => draw(state.t) }, 0)
-      .fromTo($(".zx-hero__intro"), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.16, ease: "power3.out" }, 0.7);
-    // Once the frame has all but landed, one line is drawn through it, left to right.
-    settle(tl, root, 0.83, 0.1);
+      .fromTo($(".zx-hero__intro"), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.12, ease: "power3.out" }, 0.74);
 
     const remeasure = () => {
       box = null;
@@ -243,6 +168,10 @@ export function Hero() {
     draw(0);
     return () => {
       observer.disconnect();
+      tall.removeEventListener("playing", match);
+      portrait = false;
+      delete frame.dataset.portrait;
+      delete frame.dataset.near;
       progress.current = 0;
       trail.current?.scatter(0, 0, 0);
       [frame, ...words, ...left, ...right].forEach((el) => {
@@ -256,31 +185,20 @@ export function Hero() {
     <>
       <Scene length={2.3} build={build} label="Introduction" className="zx-hero-stage">
         <div ref={stage} className="zx-hero">
-          <ObjectTrail surface={stage} ref={trail} enabled={() => !busy.current && progress.current < 0.005} />
+          <ObjectTrail surface={stage} ref={trail} enabled={() => !transition.held && progress.current < 0.005} />
           <h1 className="zx-hero__title">
             <span className="sr-only">Bold frames</span>
             <span aria-hidden className="zx-word">{letters("BOLD")}</span>
             <span aria-hidden className="zx-hero__tile" />
             <span aria-hidden className="zx-word">{letters("FRAMES")}</span>
           </h1>
-          <div ref={counter} className="zx-count" aria-hidden hidden>
-            <span className="zx-count__n">
-              <span data-digit>0</span>
-              <span data-digit />
-              <span data-digit />
-            </span>
-            <span className="zx-intro__logo">
-              <Logo alt="" eager className="opacity-15" />
-              <span className="zx-intro__fill">
-                <Logo alt="" eager />
-              </span>
-            </span>
-          </div>
           <div ref={studio} className="zx-studio">
             <p className="zx-hero__intro">ZORX Media makes video, photography, drone and social media content <strong>for people with something to show.</strong></p>
             <span aria-hidden className="zx-studio__line is-left" />
-            <button type="button" className="zx-hero__frame" data-cursor="play" aria-label="Play the sample reel" onClick={(e) => openFilm(reel, e.currentTarget)}>
-              <Media folder="site/reel" motion="visible" eager sizes="92vw" className="size-full" />
+            <button type="button" className="zx-hero__frame" data-cursor="play" aria-label="Play the ZORX Media showreel" onClick={(e) => openFilm(showreel, e.currentTarget, e.currentTarget.querySelector<HTMLElement>(".zx-studio__panel"))}>
+              <Media folder="site/showreel" motion="visible" sizes="92vw" className="size-full zx-studio__wide" />
+              <Media folder="site/showreel-portrait" motion="visible" sizes="(min-width: 640px) 30vw, 60vw" className="zx-studio__tall" />
+              <span aria-hidden className="zx-studio__panel" />
               <span aria-hidden className="zx-play" />
             </button>
             <DragStickers canvas={studio} />

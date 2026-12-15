@@ -16,7 +16,7 @@ export default function Home() {
       <ServiceRows />
       <Featured />
       <section className="zx-section zx-wrap zx-intro">
-        <Sticker name="operator" className="zx-intro__sticker" />
+        <Sticker name="cameraman" className="zx-intro__sticker" sizes="(min-width: 900px) 25vw, 60vw" />
         <div>
           <WordFill className="zx-statement">We are a small crew with a wide reach. We plan the idea, shoot it, cut it and shape it for every place it needs to live.</WordFill>
           <TransitionLink href="/about" className="zx-button mt-10">

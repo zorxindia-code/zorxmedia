@@ -78,6 +78,8 @@ export function LoopVideo({ desktop, phone, poster, className, when = "visible" 
     }, { rootMargin: "50% 0px" });
     const seen = new IntersectionObserver(([e]) => {
       const ratio = e?.isIntersecting ? e.intersectionRatio : 0;
+      // The observers can report in either order, and play() before there is a source never recovers.
+      if (ratio > 0) load();
       candidates.set(video, ratio >= 0.25 || (e && e.boundingClientRect.height > innerHeight * 0.7) ? ratio : 0);
       if (when === "hover") video.toggleAttribute("data-on", ratio >= 0.25);
       settle();

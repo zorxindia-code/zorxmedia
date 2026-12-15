@@ -9,6 +9,8 @@ import { gsap } from "@/lib/motion/gsap";
 const pins: { name: StickerName; label?: string }[] = [{ name: "drone" }, { name: "camera", label: "Drag me" }];
 const clamp = gsap.utils.clamp(-16, 16);
 
+let registered = false;
+
 /**
  * Two stickers resting on the showreel. They fill the frame's grid cell but sit
  * outside its clipping, and can be dropped anywhere inside `canvas`.
@@ -26,7 +28,9 @@ export function DragStickers({ canvas }: { canvas: RefObject<HTMLElement | null>
     let undo = () => {};
     void Promise.all([import("gsap/Draggable"), import("gsap/InertiaPlugin")]).then(([{ Draggable }, { InertiaPlugin }]) => {
       if (gone) return;
-      gsap.registerPlugin(Draggable, InertiaPlugin);
+      // Draggable adds a document listener each time it is registered, so only once per visit.
+      if (!registered) gsap.registerPlugin(Draggable, InertiaPlugin);
+      registered = true;
       const drags = [...host.querySelectorAll<HTMLElement>(".zx-pin")].flatMap((pin) => {
         const turn = pin.querySelector(".zx-pin__turn")!;
         const swing = (rotation: number, duration: number, ease = "power2.out") => gsap.to(turn, { rotation, duration, ease, overwrite: "auto" });

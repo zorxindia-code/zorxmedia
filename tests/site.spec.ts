@@ -17,12 +17,12 @@ test("every page loads clean at desktop and phone widths, with the logo", async 
 
 test("preloader runs once per session on desktop", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".zx-count")).toBeVisible();
-  await expect(page.locator(".zx-count")).toBeHidden({ timeout: 9000 });
+  await expect(page.locator(".zx-load")).toBeVisible();
+  await expect(page.locator(".zx-load")).toBeHidden({ timeout: 9000 });
   await expect(page.locator(".zx-hero__frame")).toBeVisible();
   await page.reload();
   await settled(page);
-  await expect(page.locator(".zx-count")).toBeHidden();
+  await expect(page.locator(".zx-load")).toBeHidden();
 });
 
 test("card opens its project, next project sweeps in, back and forward return", async ({ page }) => {
@@ -81,7 +81,7 @@ test.describe("phone", () => {
   test("no preloader", async ({ page }) => {
     await page.goto("/");
     expect(await page.evaluate(() => document.documentElement.dataset.intro)).toBeUndefined();
-    await expect(page.locator(".zx-count")).toBeHidden();
+    await expect(page.locator(".zx-load")).toBeHidden();
   });
 });
 

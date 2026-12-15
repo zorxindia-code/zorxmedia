@@ -9,7 +9,8 @@ import { scroll } from "@/lib/motion/scroll";
 import { dur, ease } from "@/lib/motion/tokens";
 
 export type Film = { src: string; poster: string; title: string; ratio: number };
-type OpenFilm = (film: Film, trigger: HTMLElement) => void;
+/** The film grows out of `origin` (a part of the trigger showing the same picture), or the trigger itself. */
+type OpenFilm = (film: Film, trigger: HTMLElement, origin?: HTMLElement | null) => void;
 const FilmContext = createContext<OpenFilm>(() => {});
 export const useFilm = () => use(FilmContext);
 
@@ -29,13 +30,14 @@ export function MediaProvider({ children }: { children: ReactNode }) {
   const bar = useRef<HTMLInputElement>(null);
   const time = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
+  const origin = useRef<HTMLElement | null>(null);
   const unlock = useRef<() => void>(undefined);
   const state = useRef({ t: 0 });
   const pathname = usePathname();
 
   const render = useCallback(() => {
     const el = frame.current;
-    const from = trigger.current;
+    const from = origin.current;
     if (!el || !from) return;
     const full: Rect = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
     const start = rectOf(from);
@@ -81,8 +83,9 @@ export function MediaProvider({ children }: { children: ReactNode }) {
     move(0, shut);
   }, [move, shut]);
 
-  const open = useCallback<OpenFilm>((next, from) => {
+  const open = useCallback<OpenFilm>((next, from, part) => {
     trigger.current = from;
+    origin.current = part ?? from;
     setMuted(false);
     setFilm(next);
   }, []);
@@ -94,7 +97,7 @@ export function MediaProvider({ children }: { children: ReactNode }) {
     unlock.current = scroll.lock();
     state.current.t = 0;
     render();
-    trigger.current!.style.visibility = "hidden";
+    if (origin.current === trigger.current) trigger.current!.style.visibility = "hidden";
     // Opened from a click, so sound is allowed; fall back to muted if refused.
     const v = video.current!;
     v.play().catch(() => {

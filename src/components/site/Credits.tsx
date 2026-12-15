@@ -5,7 +5,7 @@ import type { StickerName } from "@/lib/content/site";
 import { useCycle } from "./Cycle";
 
 const roles: { word: string; sticker: StickerName }[] = [
-  { word: "Direct", sticker: "operator" },
+  { word: "Direct", sticker: "cameraman" },
   { word: "Shoot", sticker: "camera" },
   { word: "Fly", sticker: "drone" },
   { word: "Move", sticker: "skater" },

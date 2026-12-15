@@ -39,6 +39,8 @@ const FLIGHT = 850;
 const SWEEP = 700;
 const EASE_SWEEP = "cubic-bezier(.76, 0, .24, 1)";
 const PENDING_LIMIT = 10_000;
+/** Navigation faster than this shows no loader at all. */
+const PATIENCE = 350;
 
 let page: HTMLElement | null = null;
 let stage: HTMLElement | null = null;
@@ -50,6 +52,23 @@ const flush = (set: Set<() => void>) => {
   const list = [...set];
   set.clear();
   list.forEach((fn) => fn());
+};
+/** One loader for every kind of page change, reduced motion included. */
+const loader = {
+  timer: 0,
+  set(on: boolean) {
+    const el = document.querySelector<HTMLElement>("[data-page-loader]");
+    el?.toggleAttribute("data-on", on);
+    el?.setAttribute("aria-hidden", String(!on));
+  },
+  expect() {
+    if (!loader.timer) loader.timer = window.setTimeout(() => loader.set(true), PATIENCE);
+  },
+  done() {
+    clearTimeout(loader.timer);
+    loader.timer = 0;
+    loader.set(false);
+  },
 };
 const chrome = () => [...document.querySelectorAll<HTMLElement>("[data-chrome]")];
 const later = (r: Run, ms: number, fn: () => void) => r.timers.push(window.setTimeout(() => run === r && fn(), ms));
@@ -67,6 +86,7 @@ export const transition = {
     page = nextPage;
     stage = nextStage;
     return () => {
+      loader.done();
       transition.land();
       page = stage = null;
     };
@@ -74,6 +94,13 @@ export const transition = {
 
   get busy() {
     return run !== null;
+  },
+  /** The intro loader still covers the page. Everything that waits for a page change waits for it too. */
+  get held() {
+    return document.documentElement.dataset.intro !== undefined;
+  },
+  release(step: "entered" | "landed") {
+    flush(step === "entered" ? entered : landed);
   },
   get pending() {
     return run !== null && !run.committed;
@@ -85,6 +112,7 @@ export const transition = {
   },
 
   begin({ y, from, flight, label, onStall }: { y: number; from: number; flight?: Flight; label: string; onStall: () => void }) {
+    loader.expect();
     if (!page || !stage || isReduced() || document.hidden) return;
 
     if (run && !run.committed) {
@@ -151,7 +179,10 @@ export const transition = {
         const type = el.querySelector(".zx-pp__mask") ?? el.firstElementChild;
         if (type) play(r, type, [{ transform: `translate3d(${from * 34}vw, 0, 0)` }, { transform: "none" }], { duration: SWEEP + 120, easing: "cubic-bezier(.5, 0, .1, 1)" });
       } else {
-        play(r, outgoing, [{ opacity: 1, transform: at(0, 1) }, { opacity: 0, transform: at(0, 0.975) }], { duration: 420, easing: "ease-out" });
+        // Only the page recedes. Its copy of the header stays exactly over the real one, so the logo never doubles.
+        play(r, outgoing, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: "ease-out" });
+        const port = outgoing.querySelector(".zx-card__port");
+        if (port) play(r, port, [{ transform: at(0, 1) }, { transform: at(0, 0.975) }], { duration: 420, easing: "ease-out" });
       }
     }
     if (flightCopy) delete flightCopy.dataset.flying;
@@ -160,6 +191,7 @@ export const transition = {
 
   commit(y: number) {
     const r = run;
+    loader.done();
     scroll.jump(y);
     if (!r || !page || !stage) {
       ScrollTrigger.refresh();
@@ -180,6 +212,7 @@ export const transition = {
 
   /** The route we left for never came (user went back first). */
   cancel() {
+    loader.done();
     if (run && !run.committed) transition.land();
   },
 
@@ -203,13 +236,13 @@ export const transition = {
 
   /** Run once the incoming page is in view; immediately if nothing is running. */
   whenEntered(fn: () => void) {
-    if (!run) fn();
+    if (!run && !transition.held) fn();
     else entered.add(fn);
     return () => void entered.delete(fn);
   },
   /** Run once the page is at rest and can be measured. */
   whenLanded(fn: () => void) {
-    if (!run) fn();
+    if (!run && !transition.held) fn();
     else landed.add(fn);
     return () => void landed.delete(fn);
   },

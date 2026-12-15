@@ -3,6 +3,8 @@ import { Outfit } from "next/font/google";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { IntroLoader } from "@/components/layout/IntroLoader";
+import { PageLoader } from "@/components/layout/PageLoader";
 import { LabProbe } from "@/components/lab/LabProbe";
 import { Dock } from "@/components/site/Dock";
 import { MediaProvider } from "@/providers/MediaProvider";
@@ -18,9 +20,9 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
-// Before first paint: on a session's first direct visit to the hero, hold the
-// headline so it can roll in. CSS shows it anyway after 3s if scripts fail.
-const beforePaint = `try{if(location.pathname==="/"&&matchMedia("(min-width: 900px) and (pointer: fine)").matches&&!sessionStorage.getItem("zx:intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="pending"}catch(e){}`;
+// Before first paint: on a session's first direct visit to the hero, switch the intro
+// loader on (see IntroLoader). If the app never starts, it switches itself off again.
+const beforePaint = `try{if(location.pathname==="/"&&matchMedia("(min-width: 900px) and (pointer: fine)").matches&&!sessionStorage.getItem("zx:intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement.dataset;d.intro="pending";setTimeout(function(){if(d.intro==="pending")delete d.intro},8000)}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -32,6 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#page" className="zx-skip">
           Skip to content
         </a>
+        <IntroLoader />
         {process.env.VERCEL_ENV !== "production" && <LabProbe />}
         <MediaProvider>
           <TransitionProvider
@@ -39,6 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <>
                 <Header />
                 <Dock />
+                <PageLoader />
               </>
             }
           >

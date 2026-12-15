@@ -16,6 +16,9 @@ export const contact: { email: string | null; instagram: string | null; linkedin
 
 export const reel = { src: "/media/site/reel/film.mp4", poster: still("site/reel"), title: "Sample reel", ratio: 1.6 };
 
+/** The studio's own reel, 9:16. Previews come from scripts/make-showreel.sh; the player opens the untouched original. */
+export const showreel = { src: "/videos/Zorx%20media-showreel.mp4", poster: still("site/showreel-portrait"), title: "ZORX Media showreel", ratio: 9 / 16 };
+
 export type Service = {
   slug: string;
   name: string;
@@ -122,14 +125,16 @@ export const stickers = [
   sticker("camera", 458, 349),
   sticker("lowrider", 458, 310),
   sticker("drone", 458, 314),
-  sticker("operator", 458, 371),
+  { ...sticker("cameraman", 430, 580), src: "/media/stickers/cameraman-small.webp" },
   sticker("ball", 399, 390),
   sticker("stunt", 447, 284),
   sticker("guitar", 230, 458),
   sticker("rangefinder", 356, 292),
   sticker("player", 458, 413),
 ];
-export type StickerName = "skater" | "camera" | "lowrider" | "drone" | "operator" | "ball" | "stunt" | "guitar" | "rangefinder" | "player";
+/** Our own cameraman at full size. The list above, which the hero trail preloads, has a light copy. */
+export const cameraman = sticker("cameraman", 860, 1160);
+export type StickerName = "cameraman" | "skater" | "camera" | "lowrider" | "drone" | "ball" | "stunt" | "guitar" | "rangefinder" | "player";
 
 /** Name shown on the curtain while moving between pages. */
 export function pageName(pathname: string) {
