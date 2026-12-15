@@ -2,7 +2,7 @@
 
 import { Flip } from "gsap/Flip";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useLayoutEffect, useRef } from "react";
+import { Suspense, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { isReduced } from "@/lib/motion/env";
 import { gsap, ScrollTrigger } from "@/lib/motion/gsap";
 import type { ProjectEntry } from "@/lib/content/projects";
@@ -15,11 +15,26 @@ gsap.registerPlugin(Flip);
 // Twelve-column rhythm measured on the reference: 7+5, 4+4+4, 5+7, 6+6.
 const spans = [7, 5, 4, 4, 4, 5, 7, 6, 6];
 
+// Reading the address this way keeps every card in the static HTML. useSearchParams in
+// the grid itself would leave it out, and the page would grow after it was first painted.
+const watchers = new Set<() => void>();
+const watch = (fn: () => void) => {
+  watchers.add(fn);
+  return () => void watchers.delete(fn);
+};
+const fromAddress = () => new URLSearchParams(window.location.search).get("service");
+
+/** Tells the grid when Next.js has changed the address. */
+function AddressWatcher() {
+  const params = useSearchParams();
+  useLayoutEffect(() => watchers.forEach((fn) => fn()), [params]);
+  return null;
+}
+
 /** The URL is the only filter state, so links, refresh and back all agree. */
 export function WorkGrid({ projects }: { projects: ProjectEntry[] }) {
-  const params = useSearchParams();
   const pathname = usePathname();
-  const requested = params.get("service");
+  const requested = useSyncExternalStore(watch, fromAddress, () => null);
   const active = services.some((s) => s.slug === requested) ? requested : null;
   const grid = useRef<HTMLUListElement>(null);
   const before = useRef<Flip.FlipState | null>(null);
@@ -65,6 +80,9 @@ export function WorkGrid({ projects }: { projects: ProjectEntry[] }) {
 
   return (
     <>
+      <Suspense>
+        <AddressWatcher />
+      </Suspense>
       <div className="zx-filters" role="group" aria-label="Filter projects">
         {[{ slug: null, name: "All" }, ...services].map((s) => (
           <button key={s.name} type="button" aria-pressed={active === s.slug} onClick={() => choose(s.slug)}>

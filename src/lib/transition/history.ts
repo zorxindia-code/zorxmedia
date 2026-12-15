@@ -38,6 +38,7 @@ export const positionStore = {
       positionStore.remember();
       history.scrollRestoration = "auto";
       try {
+        sessionStorage.setItem("zx:at", `${location.pathname}|${Math.round(y)}`); // read before first paint, in the layout
         sessionStorage.setItem(STORE, JSON.stringify([...positions].slice(-50)));
       } catch {}
     };

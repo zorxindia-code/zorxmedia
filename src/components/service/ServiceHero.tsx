@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback } from "react";
 import { Media } from "@/components/media/Media";
 import { Scene } from "@/components/motion/Scene";
-import type { Service } from "@/lib/content/site";
+import { still, type Service } from "@/lib/content/site";
 import type { gsap } from "@/lib/motion/gsap";
 import { clamp01, easeInOutCubic, lerp, lerpRect, placeRect, rectOf, type Rect } from "@/lib/motion/rect";
 
@@ -56,7 +57,9 @@ export function ServiceHero({ service }: { service: Service }) {
         </span>
         <span aria-hidden className="zx-shero__line is-mid">
           <span data-side="-1">{left.trim()}</span>
-          <span className="zx-shero__gap" />
+          <span className="zx-shero__gap">
+            <Image src={still(`services/${service.slug}`)} alt="" fill sizes="92vw" loading="eager" decoding="sync" />
+          </span>
           {right.trim() && <span data-side="1">{right.trim()}</span>}
         </span>
         <span aria-hidden className="zx-shero__line">

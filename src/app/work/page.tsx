@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { SplitHeading } from "@/components/motion/SplitHeading";
 import { CallToAction } from "@/components/site/CallToAction";
 import { Sticker } from "@/components/site/Sticker";
@@ -17,9 +16,7 @@ export default function Page() {
         </SplitHeading>
         <Sticker name="stunt" className="zx-work__sticker" />
         <p className="zx-lead mt-6 mb-12 max-w-[34rem] text-muted">These are sample projects. They show how real work will appear here.</p>
-        <Suspense>
-          <WorkGrid projects={getProjects()} />
-        </Suspense>
+        <WorkGrid projects={getProjects()} />
       </div>
       <CallToAction title="Yours could be next" sticker="ball" />
     </main>

@@ -1,11 +1,12 @@
 "use client";
 
+import Image, { getImageProps } from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DragStickers } from "./DragStickers";
 import { ObjectTrail, type TrailHandle } from "@/components/motion/ObjectTrail";
 import { Scene } from "@/components/motion/Scene";
 import { Media } from "@/components/media/Media";
-import { showreel } from "@/lib/content/site";
+import { showreel, still } from "@/lib/content/site";
 import { gsap } from "@/lib/motion/gsap";
 import { clamp01, easeInOutCubic, lerp, lerpRect, placeRect, rectOf, type Rect } from "@/lib/motion/rect";
 import { ease } from "@/lib/motion/tokens";
@@ -19,6 +20,9 @@ const letters = (word: string) =>
       <span className="zx-letter">{c}</span>
     </span>
   ));
+
+const opening = { src: still("site/showreel"), alt: "", fill: true, sizes: "92vw" };
+const { srcSet } = getImageProps(opening).props;
 
 /** Lines, caption and stickers arrive, in real time, so stopping mid-scroll never leaves a line half drawn. */
 function settle(tl: gsap.core.Timeline, root: HTMLElement) {
@@ -156,7 +160,7 @@ export function Hero() {
 
     const state = { t: 0 };
     tl.fromTo(state, { t: 0 }, { t: 1, duration: 1, onUpdate: () => draw(state.t) }, 0)
-      .fromTo($(".zx-hero__intro"), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.12, ease: "power3.out" }, 0.74);
+      .fromTo($(".zx-hero__intro"), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.12, ease: "power3.out", immediateRender: true }, 0.74);
 
     const remeasure = () => {
       box = null;
@@ -183,13 +187,16 @@ export function Hero() {
 
   return (
     <>
+      <link rel="preload" as="image" imageSrcSet={srcSet} imageSizes={opening.sizes} media="(min-width: 900px)" fetchPriority="high" />
       <Scene length={2.3} build={build} label="Introduction" className="zx-hero-stage">
         <div ref={stage} className="zx-hero">
           <ObjectTrail surface={stage} ref={trail} enabled={() => !transition.held && progress.current < 0.005} />
           <h1 className="zx-hero__title">
             <span className="sr-only">Bold frames</span>
             <span aria-hidden className="zx-word">{letters("BOLD")}</span>
-            <span aria-hidden className="zx-hero__tile" />
+            <span aria-hidden className="zx-hero__tile">
+              <Image {...opening} alt="" decoding="sync" />
+            </span>
             <span aria-hidden className="zx-word">{letters("FRAMES")}</span>
           </h1>
           <div ref={studio} className="zx-studio">

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { pageName } from "@/lib/content/site";
+import { isReduced } from "@/lib/motion/env";
+import { ScrollTrigger } from "@/lib/motion/gsap";
 import { scroll } from "@/lib/motion/scroll";
 import { transition, type Flight } from "@/lib/transition/engine";
 import { positionStore } from "@/lib/transition/history";
@@ -63,6 +65,15 @@ export function TransitionProvider({ chrome, children }: { chrome?: ReactNode; c
     // scrollRestoration has been manual, so finish the job.
     const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
     if (entry?.type !== "navigate" && !window.scrollY && !location.hash) scroll.jump(positionStore.recall());
+    // The layout held the page back for this reload. Put every scene at its scroll position, then show it.
+    const doc = document.documentElement;
+    if ("restore" in doc.dataset) {
+      ScrollTrigger.refresh();
+      // Finish any smoothing, so nothing catches up from the top. Without smoothing there is no tween.
+      ScrollTrigger.getAll().forEach((t) => (t.getTween() as gsap.core.Tween | 0 | undefined) && t.getTween().progress(1));
+      delete doc.dataset.restore;
+      if (!isReduced()) page.current!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
+    }
     // Capture phase on window runs before Next's own popstate handler, so the
     // outgoing page is still in the DOM when it is photographed.
     const onPop = () => {

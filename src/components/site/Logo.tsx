@@ -6,5 +6,5 @@ import Image from "next/image";
  * One 17 kB file serves every size, so it downloads once for the whole site.
  */
 export function Logo({ className = "", eager, alt = "ZORX Media" }: { className?: string; eager?: boolean; alt?: string }) {
-  return <Image src="/LOGO/ZORX-media-logo.png" alt={alt} width={1920} height={774} unoptimized loading={eager ? "eager" : "lazy"} className={`zx-logo ${className}`} />;
+  return <Image src="/LOGO/ZORX-media-logo.png" alt={alt} width={1920} height={774} unoptimized loading={eager ? "eager" : "lazy"} decoding={eager ? "sync" : "async"} className={`zx-logo ${className}`} />;
 }

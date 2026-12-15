@@ -121,3 +121,18 @@ test("project covers are numbered placeholders, not photos", async ({ page }) =>
     await expect(cards.first().locator(".zx-pp__n")).toHaveText(/Project \d\d/i);
   }
 });
+
+test("reloading part-way down comes back in place, on desktop and phone", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ["/", "/work"]) {
+      await open(page, path);
+      await page.evaluate(() => window.scrollTo(0, 900));
+      await page.waitForTimeout(600);
+      await page.reload();
+      await expect(page.locator("html")).not.toHaveAttribute("data-restore");
+      await expect(page.locator("#page")).toHaveCSS("opacity", "1");
+      expect(Math.abs((await page.evaluate(() => window.scrollY)) - 900)).toBeLessThan(5);
+    }
+  }
+});

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Logo } from "@/components/site/Logo";
 import { stickers } from "@/lib/content/site";
 import { gsap } from "@/lib/motion/gsap";
 import { scroll } from "@/lib/motion/scroll";
@@ -26,12 +27,8 @@ export function IntroLoader() {
     const el = root.current;
     if (!el || !transition.held) return;
     doc.dataset.intro = "run";
-    try {
-      sessionStorage.setItem("zx:intro", "1");
-    } catch {}
 
     const $ = (s: string) => el.querySelector<HTMLElement>(s)!;
-    const number = $(".zx-load__n");
     const unlock = scroll.lock();
     const state = { v: 0 };
     let live = true;
@@ -39,15 +36,18 @@ export function IntroLoader() {
 
     const draw = () => {
       el.style.setProperty("--p", String(state.v));
-      number.textContent = `${Math.round(state.v * 100)}%`;
       el.setAttribute("aria-valuenow", String(Math.round(state.v * 100)));
     };
 
     const leave = () => {
+      // Only now, so reloading during the intro starts it again instead of cutting to the page.
+      try {
+        sessionStorage.setItem("zx:intro", "1");
+      } catch {}
       doc.dataset.intro = "reveal";
       exit = gsap
         .timeline({ onComplete: finish })
-        .to($(".zx-load__mark"), { y: -28, autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 0)
+        .to($(".zx-load__mark"), { y: -28, autoAlpha: 0, duration: 0.5, ease: "power1.in" }, 0)
         .to(el, { yPercent: -100, duration: 0.95, ease: "power4.inOut" }, 0.12)
         .add(() => transition.release("entered"), 0.55);
     };
@@ -90,9 +90,11 @@ export function IntroLoader() {
   return (
     <div ref={root} className="zx-load" role="progressbar" aria-label="Loading ZORX Media" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>
       <div className="zx-load__mark">
-        <div className="zx-load__logo" />
+        <div className="zx-load__logo">
+          <Logo alt="" eager />
+          <Logo alt="" eager />
+        </div>
         <div className="zx-load__line" />
-        <span className="zx-load__n">0%</span>
       </div>
     </div>
   );

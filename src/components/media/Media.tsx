@@ -8,7 +8,7 @@ type Props = { folder: string; n?: number; alt?: string; sizes?: string; eager?:
 export function Media({ folder, n = 1, alt = "", sizes = "100vw", eager, className = "", motion, tall }: Props) {
   return (
     <div className={`zx-media ${className}`}>
-      <Image src={still(folder, n, tall)} alt={alt} fill sizes={sizes} loading={eager ? "eager" : "lazy"} />
+      <Image src={still(folder, n, tall)} alt={alt} fill sizes={sizes} loading={eager ? "eager" : "lazy"} decoding={eager ? "sync" : "async"} />
       {motion && <LoopVideo {...loop(folder)} when={motion} className={`zx-loop ${motion === "hover" ? "zx-preview" : ""}`} />}
     </div>
   );
