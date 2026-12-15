@@ -11,6 +11,8 @@ roll() { echo "[$1]split[$1a][$1b];[$1a]trim=start=$2,setpts=PTS-STARTPTS[$1c];[
 ffmpeg -v error -y -i "$IN" -filter_complex "[0:v]trim=end=$L,setpts=PTS-STARTPTS,scale=540:960:flags=lanczos,split=3[l][m][r];$(roll l $B);$(roll r $A);[lo]pad=546:960:0:0:white[l2];[m]pad=552:960:6:0:white[m2];[ro]pad=546:960:6:0:white[r2];[l2][m2][r2]hstack=3[o]" -map "[o]" $X -crf 26 -maxrate 4M -bufsize 8M "$OUT/loop.mp4"
 ffmpeg -v error -y -i "$IN" -t "$L" -vf scale=540:960:flags=lanczos $X -crf 26 -maxrate 1800k -bufsize 3600k "$TALL/loop-phone.mp4"
 ffmpeg -v error -y -i "$IN" -t "$L" -vf scale=810:1440:flags=lanczos $X -crf 24 -maxrate 3M -bufsize 6M "$TALL/loop.mp4"
+# The whole film for the player: same size, frames and sound, at a bitrate that streams.
+ffmpeg -v error -y -i "$IN" -map 0:v:0 -map 0:a:0 -map_metadata -1 -c:v libx264 -preset veryslow -profile:v high -level 4.1 -crf 21 -maxrate 4500k -bufsize 6000k -pix_fmt yuv420p -g 50 -c:a copy -movflags +faststart "$TALL/film.mp4"
 # Posters are the first frames, so nothing jumps when playback starts.
 python3 - "$IN" "$OUT" "$TALL" <<'P'
 import subprocess, sys

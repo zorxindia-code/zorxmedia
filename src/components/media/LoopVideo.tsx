@@ -17,11 +17,26 @@ export type LoopVideoProps = {
 /** One registry decides who plays, so the limit holds across the whole page. */
 const candidates = new Map<HTMLVideoElement, number>();
 const limit = () => (matches(media.light) ? 1 : 3);
+
+/** Browsers may refuse autoplay (an iPhone in Low Power Mode does) but allow it from a touch or key press. */
+const TOUCHES = ["pointerup", "touchend", "keydown"] as const;
+let waiting = false;
+function onNextTouch() {
+  if (waiting) return;
+  waiting = true;
+  const again = () => {
+    waiting = false;
+    TOUCHES.forEach((t) => window.removeEventListener(t, again, true));
+    settle();
+  };
+  TOUCHES.forEach((t) => window.addEventListener(t, again, true));
+}
+
 function settle() {
   const ranked = [...candidates].filter(([, r]) => r > 0).sort((a, b) => b[1] - a[1]).slice(0, limit());
   const keep = new Set(document.hidden || playback.paused ? [] : ranked.map(([v]) => v));
   candidates.forEach((_, v) => {
-    if (keep.has(v)) v.play().catch(() => {});
+    if (keep.has(v)) v.play().catch((e: DOMException) => e.name === "NotAllowedError" && onNextTouch());
     else if (!v.paused) v.pause();
   });
 }
@@ -38,6 +53,8 @@ export function LoopVideo({ desktop, phone, poster, className, when = "visible" 
     const video = ref.current;
     if (!video || isReduced() || saveData()) return;
     const src = phone && matches("(max-width: 699px)") ? phone : desktop;
+    // React sets only the property. Some in-app browsers look for the attribute before allowing autoplay.
+    video.setAttribute("muted", "");
     const load = () => {
       if (!video.src) video.src = src;
     };

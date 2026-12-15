@@ -39,8 +39,12 @@ export const organization = {
 
 export const reel = { src: "/media/site/reel/film.mp4", poster: still("site/reel"), title: "Sample reel", ratio: 1.6 };
 
-/** The studio's own reel, 9:16. Previews come from scripts/make-showreel.sh; the player opens the untouched original. */
-export const showreel = { src: "/videos/Zorx%20media-showreel.mp4", poster: still("site/showreel-portrait"), title: "ZORX Media showreel", ratio: 9 / 16 };
+/**
+ * The studio's own reel, 9:16. film.mp4 is the whole original, same size, frames and sound, at a
+ * bitrate that streams: the 15.7 Mbps master in public/videos stalls on ordinary connections.
+ * Everything here is made by scripts/make-showreel.sh; the master is never changed.
+ */
+export const showreel = { src: "/media/site/showreel-portrait/film.mp4", poster: still("site/showreel-portrait"), title: "ZORX Media showreel", ratio: 9 / 16 };
 
 export type Service = {
   slug: string;
