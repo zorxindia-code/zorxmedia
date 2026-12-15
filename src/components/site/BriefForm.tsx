@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { InstagramLink, PhoneLink } from "./ContactLinks";
 import { contact, services } from "@/lib/content/site";
 
 /** Opens the visitor's mail app once an address is set. Until then it copies the brief. */
 export function BriefForm() {
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<ReactNode>("");
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -16,7 +17,11 @@ export function BriefForm() {
     }
     try {
       await navigator.clipboard.writeText(brief);
-      setStatus("Copied. Nothing has been sent: our contact address is coming soon.");
+      setStatus(
+        <>
+          Copied, but not sent. Paste it into a message to <InstagramLink />, or call <PhoneLink />.
+        </>,
+      );
     } catch {
       setStatus("Your browser blocked copying. Select the text and copy it by hand.");
     }
@@ -44,7 +49,7 @@ export function BriefForm() {
         {contact.email ? "Email this brief" : "Copy this brief"}
       </button>
       <p role="status" className="min-h-6 text-muted">
-        {status}
+        {status || (contact.email ? "" : "This form does not send messages yet. It copies your brief, ready to paste.")}
       </p>
     </form>
   );

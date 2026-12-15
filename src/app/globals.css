@@ -204,8 +204,10 @@
   .zx-menu li:nth-child(2) { transition-delay: 0.05s; } .zx-menu li:nth-child(3) { transition-delay: 0.1s; } .zx-menu li:nth-child(4) { transition-delay: 0.15s; }
   .zx-menu__sub { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--color-line); padding-top: 0.75rem; }
   .zx-menu__sub a { display: block; padding-block: 0.7rem; font-size: 1.15rem; }
+  .zx-menu__contact { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 1rem; align-items: start; border-top: 1px solid var(--color-line); padding-top: 1.1rem; font-size: 0.9rem; line-height: 1.4; }
+  @media (max-width: 639px) { .zx-menu__contact > :nth-child(n + 3) { grid-column: 1 / -1; } }
   .zx-menu__logo { width: 100%; margin-top: auto; }
-  @media (max-height: 640px) { .zx-menu__logo { display: none; } }
+  @media (max-height: 820px) { .zx-menu__logo { display: none; } }
   .zx-menu a[aria-current] { color: var(--color-accent); }
 
   /* ---------------------------------------------------------------- hero */
@@ -524,13 +526,20 @@
   .zx-cta__sticker[src*="cameraman"] { width: clamp(8.5rem, min(22vw, 35svh), 20rem); }
   .zx-cta :focus-visible { outline-color: #fff; }
 
+  /* Contact details, and links that leave the site. */
+  .zx-out { display: inline-block; padding-block: 0.3rem; margin-block: -0.3rem; color: var(--color-ink); transition: color 0.3s var(--ease-out); }
+  .zx-out:has(> svg) { white-space: nowrap; }
+  .zx-out > svg { display: inline-block; width: 0.62em; height: 0.62em; margin-left: 0.35em; vertical-align: 0.04em; transition: translate 0.35s var(--ease-out); }
+  @media (hover: hover) { .zx-out:hover { color: var(--color-accent); } .zx-out:hover > svg { translate: 0.14em -0.14em; } }
+
   .zx-footer { padding-top: var(--section); }
   .zx-footer__top { display: grid; gap: 2rem; grid-template-columns: 1fr 1fr; margin-inline: var(--edge); padding-block: 2rem 3rem; border-top: 1px solid var(--color-line); }
   .zx-footer__top > :is(:first-child, :last-child) { grid-column: 1 / -1; }
   .zx-footer__logo { width: clamp(9rem, 14vw, 15rem); }
+  .zx-footer__contact { display: grid; gap: 0.8rem; margin-top: 1.75rem; line-height: 1.45; }
   .zx-footer nav a { display: inline-block; padding-block: 0.3rem; }
   .zx-footer nav a:hover { color: var(--color-accent); }
-  .zx-footer__base { margin-inline: var(--edge); padding-block: 1rem; border-top: 2px solid var(--color-accent); color: var(--color-muted); font-size: 0.9rem; }
+  .zx-footer__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 2rem; margin-inline: var(--edge); padding-block: 1rem; border-top: 2px solid var(--color-accent); color: var(--color-muted); font-size: 0.9rem; }
   @media (min-width: 900px) { .zx-footer__top { grid-template-columns: 2fr 1fr 1fr 1.4fr; } .zx-footer__top > :is(:first-child, :last-child) { grid-column: auto; } }
   .zx-sign { display: flex; flex-direction: column; justify-content: center; gap: 1.2vw; padding: 5rem var(--edge) 1rem; overflow-x: clip; }
   .zx-sign__line { display: flex; align-items: center; gap: 4vw; font-weight: 800; font-size: 12.6vw; line-height: 0.82; letter-spacing: -0.05em; text-transform: uppercase; }
@@ -670,7 +679,8 @@
   .zx-cycle > [data-past] { transform: translateY(-115%); transition: transform 0.7s var(--ease-in-out); }
   .zx-cycle > [data-on] { transform: none; transition: transform 0.7s var(--ease-in-out); }
   .zx-rows2 { margin-top: 2.5rem; border-bottom: 1px solid var(--color-line); }
-  .zx-rows2 > div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding-block: 0.9rem; border-top: 1px solid var(--color-line); font-size: 1.1rem; }
+  .zx-rows2 > div { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; padding-block: 0.9rem; border-top: 1px solid var(--color-line); }
+  @media (min-width: 640px) { .zx-rows2 > div { grid-template-columns: 8.5rem 1fr; font-size: 1.1rem; } }
   .zx-rows2 dt { color: var(--color-muted); }
   .zx-form { display: grid; gap: 1.5rem; margin-top: 3rem; }
   .zx-form > label { display: grid; gap: 0.4rem; font-weight: 600; }

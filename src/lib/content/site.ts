@@ -9,12 +9,32 @@ export const loop = (folder: string) => ({ desktop: `/media/${folder}/loop.mp4`,
 /** The address search engines and shared links use. */
 export const SITE = "https://www.zorxmedia.com";
 
-/** Fill these in and every link, row and the brief form switches on. */
-export const contact: { email: string | null; instagram: string | null; linkedin: string | null; location: string | null } = {
-  email: null,
-  instagram: null,
-  linkedin: null,
-  location: null,
+/** The only place contact details are written. Set `email` and the email row, footer link and brief form switch on. */
+export const contact = {
+  email: null as string | null,
+  phone: { label: "+971 54 396 2660", href: "tel:+971543962660" },
+  office: {
+    name: "UAE office",
+    lines: ["Office No. 147, Emarat Atrium,", "Sheikh Zayed Road (E11),", "Dubai, United Arab Emirates"],
+    map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Emarat Atrium, Sheikh Zayed Road, Dubai, United Arab Emirates")}`,
+  },
+  instagram: { handle: "@zorx.media", href: "https://www.instagram.com/zorx.media/" },
+  parent: { name: "ZORX Interactive Agency", href: "https://www.zorxinteractiveagency.com/" },
+};
+
+/** The same details for search engines. */
+export const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${SITE}/#organization`,
+  name: "ZORX Media",
+  url: SITE,
+  logo: `${SITE}/LOGO/ZORX-media-logo.png`,
+  telephone: contact.phone.href.slice(4),
+  ...(contact.email && { email: contact.email }),
+  address: { "@type": "PostalAddress", streetAddress: "Office No. 147, Emarat Atrium, Sheikh Zayed Road (E11)", addressLocality: "Dubai", addressCountry: "AE" },
+  sameAs: [contact.instagram.href],
+  parentOrganization: { "@type": "Organization", name: contact.parent.name, url: contact.parent.href },
 };
 
 export const reel = { src: "/media/site/reel/film.mp4", poster: still("site/reel"), title: "Sample reel", ratio: 1.6 };

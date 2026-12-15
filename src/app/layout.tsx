@@ -7,7 +7,7 @@ import { IntroLoader } from "@/components/layout/IntroLoader";
 import { PageLoader } from "@/components/layout/PageLoader";
 import { LabProbe } from "@/components/lab/LabProbe";
 import { Dock } from "@/components/site/Dock";
-import { SITE } from "@/lib/content/site";
+import { organization, SITE } from "@/lib/content/site";
 import { MediaProvider } from "@/providers/MediaProvider";
 import { TransitionProvider } from "@/providers/TransitionProvider";
 import "./globals.css";
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "ZORX Media", url: "./" },
   twitter: { card: "summary_large_image" },
   title: { default: "ZORX Media", template: "%s | ZORX Media" },
-  description: "ZORX Media makes video, photography, drone and social media content.",
+  description: "ZORX Media makes video, photography, drone and social media content in Dubai. A part of ZORX Interactive Agency.",
   // Only the real site is for search engines, never a preview or a local build.
   robots: process.env.VERCEL_ENV === "production" ? { index: true, follow: true } : { index: false, follow: false },
 };
@@ -43,6 +43,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#page" className="zx-skip">
           Skip to content
         </a>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
         <IntroLoader />
         {process.env.VERCEL_ENV !== "production" && <LabProbe />}
         <MediaProvider>

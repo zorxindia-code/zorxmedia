@@ -6,6 +6,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SplitHeading } from "@/components/motion/SplitHeading";
 import { WordFill } from "@/components/motion/WordFill";
 import { CallToAction } from "@/components/site/CallToAction";
+import { PartOf } from "@/components/site/ContactLinks";
 import { Credits } from "@/components/site/Credits";
 import { Logo } from "@/components/site/Logo";
 import { Sticker } from "@/components/site/Sticker";
@@ -37,6 +38,9 @@ export default function Page() {
             <Logo alt="" className="h-14 w-auto" />
           </div>
           <p className="zx-lead max-w-[30rem] text-muted">We stay hands-on from plan to edit, so the thing you approved is the thing you get.</p>
+          <p className="mt-6">
+            <PartOf />
+          </p>
         </div>
         <div data-film-frame className="zx-about__reel">
           <Media folder="site/reel" tall motion="visible" sizes="(min-width: 900px) 35vw, 100vw" className="size-full" />

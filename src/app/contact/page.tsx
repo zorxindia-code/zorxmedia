@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import { Media } from "@/components/media/Media";
 import { BriefForm } from "@/components/site/BriefForm";
+import { InstagramLink, OfficeLink, ParentLink, PhoneLink } from "@/components/site/ContactLinks";
 import { CycleWord } from "@/components/site/Cycle";
 import { contact } from "@/lib/content/site";
 
-export const metadata: Metadata = { title: "Contact", description: "Tell ZORX Media what you want to make." };
+export const metadata: Metadata = { title: "Contact", description: `Call ZORX Media on ${contact.phone.label}, or visit us at Emarat Atrium, Sheikh Zayed Road, Dubai.` };
 
 const rows = [
-  { name: "Email", value: contact.email, href: contact.email && `mailto:${contact.email}` },
-  { name: "Instagram", value: contact.instagram, href: contact.instagram },
-  { name: "LinkedIn", value: contact.linkedin, href: contact.linkedin },
-  { name: "Studio", value: contact.location, href: null },
+  ...(contact.email ? [{ name: "Email", value: <a href={`mailto:${contact.email}`} className="zx-out">{contact.email}</a> }] : []),
+  { name: "Phone", value: <PhoneLink /> },
+  { name: contact.office.name, value: <OfficeLink /> },
+  { name: "Instagram", value: <InstagramLink /> },
+  { name: "Parent company", value: <ParentLink /> },
 ];
 
 export default function Page() {
@@ -26,7 +28,7 @@ export default function Page() {
           {rows.map((r) => (
             <div key={r.name}>
               <dt>{r.name}</dt>
-              <dd>{r.value ? r.href ? <a href={r.href}>{r.value}</a> : r.value : <span className="text-muted">Coming soon</span>}</dd>
+              <dd>{r.value}</dd>
             </div>
           ))}
         </dl>

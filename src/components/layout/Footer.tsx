@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { Media } from "@/components/media/Media";
+import { InstagramLink, OfficeLink, PartOf, PhoneLink } from "@/components/site/ContactLinks";
 import { Logo } from "@/components/site/Logo";
 import { Sticker } from "@/components/site/Sticker";
 import { contact, services } from "@/lib/content/site";
@@ -12,7 +13,7 @@ import { TransitionLink } from "@/providers/TransitionProvider";
 
 const links = [
   { title: "Services", items: services.map((s) => ({ href: `/services/${s.slug}`, label: s.name })) },
-  { title: "Studio", items: [{ href: "/work", label: "Work" }, { href: "/about", label: "About" }, { href: "/contact", label: "Contact" }] },
+  { title: "ZORX Media", items: [{ href: "/work", label: "Work" }, { href: "/about", label: "About" }, { href: "/contact", label: "Contact" }] },
 ];
 
 export function Footer() {
@@ -36,7 +37,20 @@ export function Footer() {
           <TransitionLink href="/" aria-label="ZORX Media, home" className="inline-block">
             <Logo alt="" className="zx-footer__logo" />
           </TransitionLink>
-          <p className="mt-6 text-muted">{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : "Contact details coming soon"}</p>
+          <div className="zx-footer__contact">
+            <OfficeLink />
+            <p>
+              <PhoneLink />
+            </p>
+            {contact.email && (
+              <p>
+                <a href={`mailto:${contact.email}`} className="zx-out">{contact.email}</a>
+              </p>
+            )}
+            <p>
+              <InstagramLink>Instagram</InstagramLink>
+            </p>
+          </div>
         </div>
         {links.map((g) => (
           <nav key={g.title} aria-label={g.title}>
@@ -53,6 +67,9 @@ export function Footer() {
       </div>
       <div className="zx-footer__base">
         <span>© 2026 ZORX Media</span>
+        <span>
+          <PartOf />
+        </span>
       </div>
       <div ref={sign} className="zx-sign">
         <p className="sr-only">Loud on screen, quiet on set</p>

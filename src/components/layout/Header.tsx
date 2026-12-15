@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { watchBackdrop } from "@/lib/motion/backdrop";
 import { scroll } from "@/lib/motion/scroll";
 import { transition } from "@/lib/transition/engine";
+import { InstagramLink, OfficeLink, ParentLink, PhoneLink } from "@/components/site/ContactLinks";
 import { Logo } from "@/components/site/Logo";
 import { services, still } from "@/lib/content/site";
 import Image from "next/image";
@@ -155,6 +156,12 @@ export function Header() {
             </li>
           ))}
         </ul>
+        <div className="zx-menu__contact">
+          <PhoneLink />
+          <InstagramLink>Instagram</InstagramLink>
+          <OfficeLink />
+          <ParentLink />
+        </div>
         <Logo alt="" className="zx-menu__logo" />
       </div>
     </header>
