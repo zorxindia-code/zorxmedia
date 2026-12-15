@@ -254,7 +254,7 @@ function enterCut(r: Run, page: HTMLElement, stage: HTMLElement, y: number) {
   const wait = Math.max(0, SHRINK - (performance.now() - r.startedAt));
   const frame = buildCard(stage, null, 0);
   frame.classList.add("is-outlined", "is-frame");
-  // The page arrives behind a blue curtain carrying its name, which lifts as it grows.
+  // The page arrives behind a black curtain carrying its name, which lifts as it grows.
   const curtain = document.createElement("div");
   curtain.className = "zx-curtain";
   const name = document.createElement("span");

@@ -138,8 +138,8 @@
   body:has(> .zx-stage:not(:empty)) [data-chrome]:not(.zx-card *) :is(.zx-menu, .zx-menu li) { transition: none; }
   .zx-card { position: absolute; inset: 0 auto 0 0; transform: translateZ(0); will-change: transform, opacity; background: var(--color-paper); clip-path: inset(-2px); }
   .zx-card.is-frame { background: none; }
-  .zx-card.is-outlined::after { content: ""; position: absolute; inset: 0; z-index: 999; box-shadow: 0 0 0 2px var(--color-accent); }
-  .zx-curtain { position: absolute; inset: 0; z-index: 500; display: grid; place-items: center; overflow: hidden; background: var(--color-accent); color: #fff; }
+  .zx-card.is-outlined::after { content: ""; position: absolute; inset: 0; z-index: 999; box-shadow: 0 0 0 2px #000; }
+  .zx-curtain { position: absolute; inset: 0; z-index: 500; display: grid; place-items: center; overflow: hidden; background: #000; color: #fff; }
   .zx-curtain span { font-weight: 800; font-size: 11vw; line-height: 1; letter-spacing: -0.05em; text-transform: uppercase; white-space: nowrap; }
   .zx-card__port { position: absolute; inset: 0; overflow: hidden; }
   .zx-card *, .zx-flyer * { transition: none !important; animation-play-state: paused !important; }
@@ -154,17 +154,18 @@
   }
   .zx-header[data-hidden] .zx-header__bar { translate: 0 -110%; transition: translate 0.5s cubic-bezier(0.7, 0, 0.84, 0); }
   .zx-mark { flex: none; }
-  /* No panel, so stickers and scenes pass behind. Only the controls take
-     the pointer. A white die-cut edge keeps the artwork readable over anything dark
-     and cannot be seen on white, so there is no state to switch while scrolling. */
+  /* No panel, so stickers and scenes pass behind. Only the controls take the pointer.
+     lib/motion/backdrop.ts sets data-tone="light" on whatever is over blue or dark. */
   .zx-header__bar :is(.zx-mark, .zx-link) { pointer-events: auto; }
-  .zx-header__bar .zx-mark .zx-logo { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff); }
-  .zx-header__bar :is(.zx-link, .zx-header__note) { -webkit-text-stroke: 4px #fff; paint-order: stroke fill; }
-  .zx-header__bar .zx-link::after { box-shadow: 0 0 0 1.5px #fff; }
+  .zx-header__bar .zx-logo { filter: invert(0); transition: filter 0.3s; }
+  .zx-header__bar [data-tone] .zx-logo { filter: invert(1); }
+  .zx-header__bar :is(.zx-link, .zx-header__note) { transition: color 0.3s; }
+  .zx-header__bar [data-tone]:is(.zx-link, .zx-header__note) { color: #fff; }
+  .zx-header__bar .zx-link[data-tone]::after { background: currentColor; }
   .zx-logo { display: block; width: auto; height: auto; }
   .zx-mark .zx-logo { height: 2.5rem; }
   @media (min-width: 900px) { .zx-mark .zx-logo { height: clamp(2.75rem, 3.4vw, 3.75rem); } }
-  .zx-header__note { display: none; color: var(--color-muted); font-size: 0.85rem; }
+  .zx-header__note { display: none; font-size: 0.85rem; }
   @media (min-width: 1280px) { .zx-header__note { display: block; } }
   .zx-nav { display: none; margin-left: auto; gap: 1.75rem; }
   .zx-link { position: relative; padding-block: 0.6rem; font-weight: 500; font-size: 0.95rem; }
@@ -227,7 +228,8 @@
     display: grid; column-gap: 0.75rem; padding: 4rem var(--edge) 2rem;
     grid-template: auto calc(var(--h) * 0.84) calc(var(--h) * 0.16) / minmax(0, 0.3fr) var(--w) minmax(0, 1fr);
   }
-  .zx-hero__intro { grid-area: 1 / 1 / 2 / -1; margin-bottom: 4rem; color: var(--color-muted); font-weight: 400; font-size: clamp(1.6rem, 7vw, 2.2rem); line-height: 1.14; letter-spacing: -0.025em; text-wrap: pretty; }
+  /* It moves as it arrives; without this a phone browser shifts the scroll position to follow it. */
+  .zx-hero__intro { overflow-anchor: none; grid-area: 1 / 1 / 2 / -1; margin-bottom: 4rem; color: var(--color-muted); font-weight: 400; font-size: clamp(1.6rem, 7vw, 2.2rem); line-height: 1.14; letter-spacing: -0.025em; text-wrap: pretty; }
   .zx-hero__intro strong { color: var(--color-ink); font-weight: 400; }
   .zx-hero__frame, .zx-hero__slot { grid-area: 2 / 2 / 4 / 3; min-width: 0; }
   .zx-hero__frame { position: relative; z-index: 1; display: block; border-radius: var(--radius-frame); overflow: clip; }

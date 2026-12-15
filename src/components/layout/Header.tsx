@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { watchBackdrop } from "@/lib/motion/backdrop";
 import { scroll } from "@/lib/motion/scroll";
 import { transition } from "@/lib/transition/engine";
 import { Logo } from "@/components/site/Logo";
@@ -54,6 +55,11 @@ export function Header() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const inner = bar.current!.querySelector<HTMLElement>(".zx-header__bar")!;
+    return watchBackdrop(inner, [...inner.querySelectorAll<HTMLElement>(".zx-mark, .zx-header__note, .zx-link")]);
   }, []);
 
   useEffect(() => {
