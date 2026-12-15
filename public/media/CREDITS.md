@@ -1,0 +1,76 @@
+# Temporary photography
+
+CC0 (public domain) photographs from StockSnap. Free for commercial use, no attribution required. Replace before launch.
+
+- 0: Videographer Cameraman, Leeroy, https://stocksnap.io/photo/videographer-cameraman-OQT16Q7SG7
+- 1: Camera Flash, Skitter Photo, https://stocksnap.io/photo/camera-flash-VD8VMOR1EZ
+- 2: Office Work, Ch%E2u%20Th%F4ng%20Phan, https://stocksnap.io/photo/office-work-UP9J4EZYNJ
+- 4: People Man, Jakob Owens, https://stocksnap.io/photo/people-man-PT8C3EOE19
+- 7: Analog Camera, Luk%E1%u0161%20Rychvalsk%FD, https://stocksnap.io/photo/analog-camera-YCK0SQKB21
+- 10: Camera Lense, Kristin Hardwick, https://stocksnap.io/photo/camera-lense-HGRFPBWTEJ
+- 18: Camera Red, Jakob Owens, https://stocksnap.io/photo/camera-red-L2PLJB8DUR
+- 21: Video Camera, Jakob Owens, https://stocksnap.io/photo/video-camera-YVMN0G8X87
+- 22: Video Camera, Jakob Owens, https://stocksnap.io/photo/video-camera-RW5R1EB5RC
+- 23: Technology Camera, Donald Tong, https://stocksnap.io/photo/technology-camera-H0O97B44CT
+- 27: People Hands, Alice Donovan Rouse, https://stocksnap.io/photo/people-hands-NH7A2P7BUJ
+- 28: Photographer Camera, Leeroy, https://stocksnap.io/photo/photographer-camera-LWKE5NGA77
+- 30: Camera Photographer, Michal Kulesza, https://stocksnap.io/photo/camera-photographer-Z72ILM2PWE
+- 31: Photographer Picture, Matt Moloney, https://stocksnap.io/photo/photographer-picture-ZZGCZRV208
+- 32: Camera Photographer, Elliott Chau, https://stocksnap.io/photo/camera-photographer-C8QUV9KGQM
+- 33: Photographer Photography, Redd Angelo, https://stocksnap.io/photo/photographer-photography-ZK53GVOHWZ
+- 34: Photographer Photography, David Marcu, https://stocksnap.io/photo/photographer-photography-386D145DF7
+- 35: Photographer Picture, Jay Wennington, https://stocksnap.io/photo/photographer-picture-92FAFD1DD3
+- 40: Concert Show, John Price, https://stocksnap.io/photo/concert-show-4LZRZTD1MC
+- 41: Concert Show, Nainoa Shizuru, https://stocksnap.io/photo/concert-show-5FGWJW4Z5D
+- 42: Music Concert, Pawe%u0142%20Bukowski, https://stocksnap.io/photo/music-concert-L695JG265J
+- 43: Concert Show, Alex Wong, https://stocksnap.io/photo/concert-show-4SRA1ZTKGU
+- 44: Concert Show, Olu Eletu, https://stocksnap.io/photo/concert-show-FZE048NY32
+- 46: Concert Stage, Freestocks.org, https://stocksnap.io/photo/concert-stage-5GPP7A6LVW
+- 47: Concert Singer, Austin Neill, https://stocksnap.io/photo/concert-singer-F66MXRQS1K
+- 48: Concert Festival, Burst, https://stocksnap.io/photo/concert-festival-4CNNMKE9IQ
+- 51: Confetti Concert, Pablo Heimplatz, https://stocksnap.io/photo/confetti-concert-IHNJQ2HEXD
+- 52: Crowd People, Anthony Delanoix, https://stocksnap.io/photo/crowd-people-IUJP9OI22I
+- 54: Band Musicians, Michael Mongin, https://stocksnap.io/photo/band-musicians-F5CE4RRRRY
+- 59: Drone Aerial, The Lazy Artist Gallery, https://stocksnap.io/photo/drone-aerial-WDXDQMTKRZ
+- 61: Drone River, Shotstash.com, https://stocksnap.io/photo/drone-river-KAHDUVMH1V
+- 64: Drone Background, One Idea LLC, https://stocksnap.io/photo/drone-background-APSRDPFZSR
+- 66: Camera Drone, JESHOOTS.com, https://stocksnap.io/photo/camera-drone-PMPCA8UHSO
+- 71: Aerial View, Alex Wong, https://stocksnap.io/photo/aerial-view-XS804KYPI9
+- 99: Neon Street, Ethan Brooke, https://stocksnap.io/photo/neon-street-GO8WSAD6EJ
+- 102: Street Neon, Ethan Brooke, https://stocksnap.io/photo/street-neon-4AGMHST0M6
+- 103: Neon Sign, Manu Aguirre, https://stocksnap.io/photo/neon-sign-OMECCADMRG
+- 106: Neon Tokyo, Burst, https://stocksnap.io/photo/neon-tokyo-VWWBOFQBGZ
+- 107: Woman Neon, Teddy Tavan, https://stocksnap.io/photo/woman-neon-FFVGSML6FS
+- 111: People Girls, Tim Gouw, https://stocksnap.io/photo/people-girls-DAG6WC6O73
+- 112: Performingarts People, Tim Gouw, https://stocksnap.io/photo/performingarts-people-CUIYO49W8Q
+- 113: Green Trees, Ian Espinosa, https://stocksnap.io/photo/green-trees-NA222DHIZY
+- 130: Skyscrapers Buildings, Burst, https://stocksnap.io/photo/skyscrapers-buildings-9NCMFEISLF
+- 141: City Skyscrapers, FOCA Stock, https://stocksnap.io/photo/city-skyscrapers-YWSJG8N4YU
+- 147: Car Lowrider, Ilya Mazurkevich, https://stocksnap.io/photo/car-lowrider-85MMP94BF4
+- 157: Bike Motorcycle, Kevin Sequeira, https://stocksnap.io/photo/bike-motorcycle-QBPNSXIFAX
+- 160: Motorcycle Honda, Andrew James Kovalsky, https://stocksnap.io/photo/motorcycle-honda-DWKVL4HHDU
+- 164: Motorcycle Bike, Web Donut, https://stocksnap.io/photo/motorcycle-bike-262MP57QZ0
+- 168: Surfer Surfing, Cameron Kirby, https://stocksnap.io/photo/surfer-surfing-IVNRPNKNW6
+- 169: Surfing Surfer, Jay Mantri, https://stocksnap.io/photo/surfing-surfer-509BF2A860
+- 190: Basketball Ball, Matt Moloney, https://stocksnap.io/photo/basketball-ball-XREEJO0CPH
+- 202: Skateboard Skateboarding, Alex Wong, https://stocksnap.io/photo/skateboard-skateboarding-0UR6B61LVN
+- 206: Skateboarder Sidewalk, Burst, https://stocksnap.io/photo/skateboarder-sidewalk-NH8J97NEVN
+- 211: Skateboarder Sunset, Willian Was, https://stocksnap.io/photo/skateboarder-sunset-BZJWBPQZOS
+- 212: Skateboard Street, JESHOOTS.com, https://stocksnap.io/photo/skateboard-street-Q5NOVXCE9R
+- 213: Skater Skateboard, Victor Erixon, https://stocksnap.io/photo/skater-skateboard-01E27F6C84
+- 250: Architecture Blue, Ifreestock, https://stocksnap.io/photo/architecture-blue-KTMF1EL25R
+- 252: Architecture Blue, Fuse Brussels, https://stocksnap.io/photo/architecture-blue-DQGSHQ5KXW
+- 262: Street Desert, Johannes Plenio, https://stocksnap.io/photo/street-desert-WIJKB8LQG8
+- 263: Sanddunes Desert, Luca Zanon, https://stocksnap.io/photo/sanddunes-desert-B64740E164
+- 269: Desert Dubai, Walid Ahmad, https://stocksnap.io/photo/desert-dubai-RQKIPWXZCF
+- 270: Desert Cars, Walid Ahmad, https://stocksnap.io/photo/desert-cars-M2PLKHAY5B
+- 280: Microphone Music, Revac Film's&Photography, https://stocksnap.io/photo/microphone-music-GHFULOSCA1
+- 284: Guitar Music, Paulina Lohunko, https://stocksnap.io/photo/guitar-music-8N3NW8ZGRT
+- 325: Ocean Sea, Tim Gouw, https://stocksnap.io/photo/ocean-sea-J97WDPHX0C
+- 326: Sea Ocean, Lance Asper, https://stocksnap.io/photo/sea-ocean-J218I4AZ05
+- 332: Blue Water, Gaetano Cessati, https://stocksnap.io/photo/blue-water-Z73J4RSI0I
+- 333: Mountains Cliffs, Pablo%20GarciaSalda%F1a, https://stocksnap.io/photo/mountains-cliffs-EX33KCYLI5
+- 334: Boat Wake, JJ Skys the Limit, https://stocksnap.io/photo/boat-wake-1AOTI5AR7Q
+- 335: People Man, Steven Van, https://stocksnap.io/photo/people-man-6O7JXC5DC5
+- 337: People Man, William Bayreuther, https://stocksnap.io/photo/people-man-6LRKEC4LS9
+- 338: People Man, Nik Shuliahin, https://stocksnap.io/photo/people-man-VPSJEO4B3U

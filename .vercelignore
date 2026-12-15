@@ -1,0 +1,6 @@
+docs/
+tests/
+scripts/
+test-results/
+playwright-report/
+*.md
