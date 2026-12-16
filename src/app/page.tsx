@@ -1,4 +1,3 @@
-import { Beliefs } from "@/components/home/Beliefs";
 import { Fan } from "@/components/home/Fan";
 import { Featured } from "@/components/home/Featured";
 import { ServiceRows } from "@/components/home/ServiceRows";
@@ -24,7 +23,6 @@ export default function Home() {
           </TransitionLink>
         </div>
       </section>
-      <Beliefs />
       <div className="pt-[var(--section)]">
         <GrowBand folder="site/band" motion alt="Surfers on a clear blue sea, seen from above" />
       </div>

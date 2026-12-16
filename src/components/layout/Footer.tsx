@@ -1,14 +1,9 @@
 "use client";
 
-import { useRef } from "react";
-import { Media } from "@/components/media/Media";
 import { InstagramLink, OfficeLink, PartOf, PhoneLink } from "@/components/site/ContactLinks";
 import { Logo } from "@/components/site/Logo";
-import { Sticker } from "@/components/site/Sticker";
 import { contact, services } from "@/lib/content/site";
-import { gsap } from "@/lib/motion/gsap";
 import { scroll } from "@/lib/motion/scroll";
-import { useMotion } from "@/lib/motion/useMotion";
 import { TransitionLink } from "@/providers/TransitionProvider";
 
 const links = [
@@ -17,19 +12,6 @@ const links = [
 ];
 
 export function Footer() {
-  const sign = useRef<HTMLDivElement>(null);
-  // The two lines part and the picture opens between them as the page ends.
-  useMotion((el) => {
-    const frame = el.querySelector(".zx-sign__frame")!;
-    const [top, bottom] = el.querySelectorAll(".zx-sign__line");
-    const shift = () => (frame as HTMLElement).offsetHeight * 0.44;
-    gsap
-      .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: el, start: "top 70%", end: "bottom bottom", scrub: scroll.scrub, invalidateOnRefresh: true } })
-      .fromTo(frame, { clipPath: "inset(44% 0% 44% 0% round 2rem)" }, { clipPath: "inset(0% 0% 0% 0% round 2rem)" }, 0)
-      .fromTo(top!, { y: shift }, { y: 0 }, 0)
-      .fromTo(bottom!, { y: () => -shift() }, { y: 0 }, 0);
-  }, sign);
-
   return (
     <footer className="zx-footer">
       <div className="zx-footer__top">
@@ -70,19 +52,6 @@ export function Footer() {
         <span>
           <PartOf />
         </span>
-      </div>
-      <div ref={sign} className="zx-sign">
-        <p className="sr-only">Loud on screen, quiet on set</p>
-        <p aria-hidden className="zx-sign__line">
-          <span>Loud</span> <small>on</small> <span>Screen</span>
-        </p>
-        <div className="zx-sign__wrap">
-          <Media folder="site/footer" motion="visible" sizes="92vw" className="zx-sign__frame" />
-          <Sticker name="camera" className="zx-sign__sticker" />
-        </div>
-        <p aria-hidden className="zx-sign__line is-right">
-          <span>Quiet</span> <small>on</small> <span>Set</span>
-        </p>
       </div>
       <button type="button" className="zx-top" onClick={() => scroll.glide(0)}>
         Back to top ↑
