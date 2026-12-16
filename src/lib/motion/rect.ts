@@ -11,10 +11,18 @@ export const lerpRect = (a: Rect, b: Rect, t: number): Rect => ({
   h: lerp(a.h, b.h, t),
 });
 
-export function rectOf(el: Element, origin?: Element): Rect {
+/**
+ * The box of `el`, in the coordinates of `origin` when given. Against an origin
+ * the result is in layout pixels: a scaled ancestor, such as a page that is still
+ * growing in after a transition, would otherwise shrink every distance and leave
+ * a scene placed from stale, scaled measurements.
+ */
+export function rectOf(el: Element, origin?: HTMLElement): Rect {
   const r = el.getBoundingClientRect();
-  const o = origin?.getBoundingClientRect();
-  return { x: r.left - (o?.left ?? 0), y: r.top - (o?.top ?? 0), w: r.width, h: r.height };
+  if (!origin) return { x: r.left, y: r.top, w: r.width, h: r.height };
+  const o = origin.getBoundingClientRect();
+  const k = origin.offsetWidth ? o.width / origin.offsetWidth : 1;
+  return { x: (r.left - o.left) / k, y: (r.top - o.top) / k, w: r.width / k, h: r.height / k };
 }
 
 /**
