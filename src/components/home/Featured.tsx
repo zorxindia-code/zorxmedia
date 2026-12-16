@@ -12,12 +12,7 @@ export function Featured() {
   const projects = getProjects();
   return (
     <section className="zx-section zx-wrap">
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-        <SplitHeading className="zx-display text-[length:var(--text-d2)]">Selected work</SplitHeading>
-        <TransitionLink href="/work" className="zx-button">
-          All work
-        </TransitionLink>
-      </div>
+      <SplitHeading className="zx-display mb-10 text-[length:var(--text-d2)]">Selected work</SplitHeading>
       <CardRows className="grid gap-[var(--gap)]">
         {rows.map((row, r) => (
           <div key={r} className="zx-feature">
