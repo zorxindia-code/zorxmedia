@@ -39,10 +39,14 @@ function reveal(tl: gsap.core.Timeline, root: HTMLElement) {
   const at = (f: number) => T.reveal + (T.done - T.reveal) * f;
   const span = (a: number, b: number) => (T.done - T.reveal) * (b - a);
   const lines = root.querySelectorAll(".zx-studio__line");
+  const pins = root.querySelectorAll(".zx-pin__turn");
+  // A staggered tween renders its start state early for the first target only,
+  // so every sticker is hidden here, before the hero is ever shown.
+  gsap.set(pins, { scale: 0.3, autoAlpha: 0 });
   tl.fromTo(lines, { scaleX: 0, autoAlpha: 0 }, { scaleX: 1, autoAlpha: 1, duration: span(0, 0.45), ease: "power2.out", immediateRender: true }, at(0))
     .fromTo(root.querySelector(".zx-hero__intro"), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: span(0.1, 0.65), ease: "power2.out", immediateRender: true }, at(0.1))
     .fromTo(root.querySelector(".zx-hero__note"), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: span(0.3, 0.8), ease: "power2.out", immediateRender: true }, at(0.3))
-    .fromTo(root.querySelectorAll(".zx-pin__turn"), { scale: 0.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: span(0.2, 0.75), ease: "back.out(1.6)", stagger: span(0, 0.25), immediateRender: true }, at(0.2));
+    .fromTo(pins, { scale: 0.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: span(0.2, 0.75), ease: "back.out(1.6)", stagger: span(0, 0.25), immediateRender: true }, at(0.2));
   tl.set({}, {}, 1);
 }
 
