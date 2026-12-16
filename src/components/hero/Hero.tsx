@@ -24,6 +24,28 @@ const letters = (word: string) =>
 const opening = { src: still("site/showreel"), alt: "", fill: true, sizes: "92vw" };
 const { srcSet } = getImageProps(opening).props;
 
+/**
+ * One scroll timeline for the whole stage, in fractions of the scene:
+ * the frame grows to the landscape reel, narrows onto its portrait panel,
+ * lands, and only then does anything around it appear.
+ */
+const T = { grow: 0.36, narrow: 0.44, land: 0.76, swap: 0.78, reveal: 0.8, done: 0.97 };
+
+/**
+ * Text, lines and stickers come in on the same scrubbed timeline, after the frame
+ * has landed. Reversing hides them all before the frame starts to widen again.
+ */
+function reveal(tl: gsap.core.Timeline, root: HTMLElement) {
+  const at = (f: number) => T.reveal + (T.done - T.reveal) * f;
+  const span = (a: number, b: number) => (T.done - T.reveal) * (b - a);
+  const lines = root.querySelectorAll(".zx-studio__line");
+  tl.fromTo(lines, { scaleX: 0, autoAlpha: 0 }, { scaleX: 1, autoAlpha: 1, duration: span(0, 0.45), ease: "power2.out", immediateRender: true }, at(0))
+    .fromTo(root.querySelector(".zx-hero__intro"), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: span(0.1, 0.65), ease: "power2.out", immediateRender: true }, at(0.1))
+    .fromTo(root.querySelector(".zx-hero__note"), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: span(0.3, 0.8), ease: "power2.out", immediateRender: true }, at(0.3))
+    .fromTo(root.querySelectorAll(".zx-pin__turn"), { scale: 0.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: span(0.2, 0.75), ease: "back.out(1.6)", stagger: span(0, 0.25), immediateRender: true }, at(0.2));
+  tl.set({}, {}, 1);
+}
+
 /** Lines, caption and stickers arrive, in real time, so stopping mid-scroll never leaves a line half drawn. */
 function settle(tl: gsap.core.Timeline, root: HTMLElement) {
   const at = 0;
@@ -108,8 +130,7 @@ export function Hero() {
         small: parseFloat(getComputedStyle($(".zx-hero__tile")).borderTopLeftRadius),
       };
     };
-    const arrive = gsap.timeline({ paused: true });
-    settle(arrive, root);
+    reveal(tl, root);
 
     // The frame narrows onto the middle panel of the landscape video, which is the reel
     // itself. The portrait video then takes over at the same moment of the film.
@@ -136,8 +157,8 @@ export function Hero() {
       if (!box) measure();
       const { base, tile, slot, big, small } = box!;
       progress.current = t;
-      const grow = easeInOutCubic(clamp01(t / 0.4));
-      const shrink = easeInOutCubic(clamp01((t - 0.5) / 0.34));
+      const grow = easeInOutCubic(clamp01(t / T.grow));
+      const shrink = easeInOutCubic(clamp01((t - T.narrow) / (T.land - T.narrow)));
       const r = shrink > 0 ? lerpRect(base, slot, shrink) : lerpRect(tile, base, grow);
       placeRect(frame, base, r, lerp(small, big, grow));
       words[0].style.transform = `translate3d(${lerp(tile.x, base.x, grow) - tile.x}px, 0, 0)`;
@@ -149,18 +170,15 @@ export function Hero() {
         }),
       );
       // The line is drawn once the frame has all but landed, and leaves before it grows.
-      frame.toggleAttribute("data-near", t > 0.45);
-      portrait = t > 0.84;
+      frame.toggleAttribute("data-near", t > T.narrow - 0.04);
+      portrait = t >= T.swap;
       if (portrait) match();
       else delete frame.dataset.portrait;
-      if (t > 0.8) arrive.play();
-      else if (t < 0.77) arrive.reverse();
       trail.current?.scatter(clamp01(t / 0.42), tile.x + tile.w / 2, tile.y + tile.h / 2);
     };
 
     const state = { t: 0 };
-    tl.fromTo(state, { t: 0 }, { t: 1, duration: 1, onUpdate: () => draw(state.t) }, 0)
-      .fromTo($(".zx-hero__intro"), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.12, ease: "power3.out", immediateRender: true }, 0.74);
+    tl.fromTo(state, { t: 0 }, { t: 1, duration: 1, onUpdate: () => draw(state.t) }, 0);
 
     const remeasure = () => {
       box = null;
