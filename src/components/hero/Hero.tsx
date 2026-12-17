@@ -23,19 +23,19 @@ const letters = (word: string) =>
 
 /**
  * One scroll timeline for the whole stage, in fractions of the scene.
- * T and E retract while the H of THE becomes the frame and, in one continuous
- * move, stretches, lets the reel show through, loses its notches and grows into
- * the landscape reel; the frame then narrows onto its portrait panel, lands, and only then does
- * anything around it appear. Every value is a function of scroll position,
- * so reversing retraces it exactly.
+ * T and E retract while the H of THE widens, in place on the headline, into a small
+ * showreel between BEYOND and FRAMES; that inline reel then grows into the landscape
+ * frame, narrows onto its portrait panel, lands, and only then does anything around
+ * it appear. Every value is a function of scroll position, so reversing retraces it exactly.
  */
 const T = {
-  retract: [0, 0.07],
-  morph: [0.03, 0.33], // H to full landscape frame: stretch, reveal, notches and growth together
-  narrow: 0.39,
-  land: 0.71,
-  swap: 0.73,
-  reveal: 0.75,
+  retract: [0, 0.05],
+  morph: [0, 0.08], // H to the inline reel, at the headline's height
+  grow: [0.08, 0.36], // inline reel to the full landscape frame
+  narrow: 0.42,
+  land: 0.72,
+  swap: 0.74,
+  reveal: 0.76,
   done: 0.95,
 } as const;
 const span01 = (t: number, [a, b]: readonly [number, number]) => clamp01((t - a) / (b - a));
@@ -133,7 +133,7 @@ export function Hero() {
     const right = [...words[1].querySelectorAll<HTMLElement>(".zx-ch-mask")];
     const [tee, aitch, ee] = [...root.querySelectorAll<HTMLElement>(".zx-the > .zx-ch-mask")] as [HTMLElement, HTMLElement, HTMLElement];
     const moved = [frame, ...words, ...left, ...right, tee, aitch, ee];
-    type Box = { base: Rect; glyph: Rect; room: [number, number]; stem: number; bar: [number, number]; big: number; tw: number; ew: number };
+    type Box = { base: Rect; glyph: Rect; tile: Rect; stem: number; bar: [number, number]; big: number; small: number; gap: number; room: [number, number]; tw: number; ew: number; chars: [Rect[], Rect[]] };
     let box: Box | null = null;
 
     // All positions come from real layout and the real glyph, so any size or zoom works.
@@ -152,18 +152,26 @@ export function Hero() {
       const letter = { x: mask.x + (aitch.firstElementChild as HTMLElement).offsetLeft - aitch.offsetLeft };
       const baseline = mask.y + mark.offsetTop - aitch.offsetTop;
       const glyph = { x: letter.x + shape.left * fs, y: baseline + shape.top * fs, w: (shape.right - shape.left) * fs, h: -shape.top * fs };
+      const t0 = rectOf(tee, root);
+      const e0 = rectOf(ee, root);
       const before = rectOf(words[0], root);
       const after = rectOf(words[1], root);
+      // The inline reel takes the place of THE, as tall as the capitals beside it.
+      const tile = { x: t0.x, y: glyph.y, w: e0.x + e0.w - t0.x, h: glyph.h };
       return {
         base: rectOf(frame, root),
         glyph,
-        // How far each word may drift outwards and still stay on screen.
-        room: [before.x * 0.6, (root.clientWidth - after.x - after.w) * 0.6],
+        tile,
         stem: shape.stem * fs,
         bar: [(shape.barTop - shape.top) / -shape.top, (shape.barBottom - shape.top) / -shape.top],
         big: parseFloat(getComputedStyle(frame).borderTopLeftRadius),
-        tw: rectOf(tee, root).w,
-        ew: rectOf(ee, root).w,
+        small: Math.min(glyph.h * 0.14, parseFloat(getComputedStyle(frame).borderTopLeftRadius)),
+        gap: parseFloat(cs.columnGap) || fs * 0.22,
+        // How far each word may drift outwards and still stay on screen.
+        room: [before.x * 0.6, (root.clientWidth - after.x - after.w) * 0.6],
+        tw: t0.w,
+        ew: e0.w,
+        chars: [left.map((c) => rectOf(c, root)), right.map((c) => rectOf(c, root))],
       };
     };
     ink.style.background = getComputedStyle(title).color;
@@ -199,7 +207,7 @@ export function Hero() {
     const draw = (t: number) => {
       if (!box) box = measure();
       if (!box) return;
-      const { base, glyph, room, stem, bar, tw, ew } = box;
+      const { base, glyph, tile, stem, bar, big, small, gap, room, tw, ew, chars } = box;
       progress.current = t;
 
       // T and E fold into the H and fade.
@@ -208,40 +216,37 @@ export function Hero() {
       ee.style.transform = r ? `translate3d(${-r * ew * 0.35}px, 0, 0) scale(${1 - r * 0.35})` : "";
       tee.style.opacity = ee.style.opacity = r ? String(1 - r) : "";
 
-      // One progress value drives the whole H-to-frame move, so every part of it
-      // starts on the first pixel of scroll and arrives together.
-      const u = span01(t, T.morph);
-      const m = 1 - (1 - u) ** 2; // moving from the first pixel, settling into the full frame
+      // The H widens sideways, at the height of the headline, and is the reel from its
+      // first pixel: the video shows through, the stems part and the crossbar opens up
+      // until it is the small showreel where THE stood. Then the original expansion
+      // takes that inline reel to the landscape frame.
+      const u = easeInOutCubic(span01(t, T.morph));
+      const grow = easeInOutCubic(span01(t, T.grow));
       const shrink = easeInOutCubic(clamp01((t - T.narrow) / (T.land - T.narrow)));
-      // Size grows geometrically (an even zoom from a letter to a screen), the centre linearly.
-      const w = glyph.w * (base.w / glyph.w) ** m;
-      const h = glyph.h * (base.h / glyph.h) ** m;
-      const cx = lerp(glyph.x + glyph.w / 2, base.x + base.w / 2, m);
-      const cy = lerp(glyph.y + glyph.h / 2, base.y + base.h / 2, m);
-      const grown = { x: cx - w / 2, y: cy - h / 2, w, h };
-      const rect = shrink > 0 ? lerpRect(base, $slot(), shrink) : grown;
-      const taken = u > 0;
+      const w = lerp(glyph.w, tile.w, u);
+      const inline = { x: lerp(glyph.x + glyph.w / 2, tile.x + tile.w / 2, u) - w / 2, y: tile.y, w, h: tile.h };
+      const rect = shrink > 0 ? lerpRect(base, $slot(), shrink) : grow > 0 ? lerpRect(tile, base, grow) : inline;
+      const taken = t > 0;
       frame.style.visibility = taken ? "" : "hidden";
       aitch.style.visibility = taken ? "hidden" : "";
-      const cl = easeInOutCubic(clamp01(u / 0.7)); // the notches close
-      if (cl < 1) {
-        // The stems widen more slowly than the frame, so they visibly part.
-        const a = (stem * Math.sqrt(w / glyph.w)) / w;
-        placeShape(frame, base, rect, aitchShape(a, lerp(bar[0], 0, cl), lerp(bar[1], 1, cl)));
-      } else {
-        // Square corners at the moment the notches close, rounding as it arrives.
-        placeRect(frame, base, rect, box.big * easeInOutCubic(clamp01((u - 0.7) / 0.3)));
-      }
-      ink.style.opacity = String(1 - clamp01(u / 0.4)); // the reel shows through from the start
+      const open = clamp01(u / 0.7);
+      if (open < 1) placeShape(frame, base, rect, aitchShape(stem / w, lerp(bar[0], 0, open), lerp(bar[1], 1, open)));
+      else placeRect(frame, base, rect, grow > 0 ? lerp(small, big, grow) : small * clamp01((u - 0.7) / 0.3));
+      ink.style.opacity = String(1 - clamp01(span01(t, T.morph) / 0.35));
 
-      // BEYOND and FRAMES drift outwards, staying on screen, and fade from the inside out.
-      const drift = easeInOutCubic(clamp01(u / 0.6));
-      words[0].style.transform = drift ? `translate3d(${-drift * room[0]}px, 0, 0)` : "";
-      words[1].style.transform = drift ? `translate3d(${drift * room[1]}px, 0, 0)` : "";
-      [left, right].forEach((side) =>
+      // BEYOND and FRAMES give way to the growing reel: each word drifts outwards, never
+      // off screen, and each letter drops out of sight just before the frame's edge reaches it.
+      const drift: [number, number] = [-grow * room[0], grow * room[1]];
+      words[0].style.transform = grow ? `translate3d(${drift[0]}px, 0, 0)` : "";
+      words[1].style.transform = grow ? `translate3d(${drift[1]}px, 0, 0)` : "";
+      const late = clamp01((grow - 0.75) / 0.25);
+      [left, right].forEach((side, k) =>
         side.forEach((c, i) => {
-          const fade = clamp01((u - i * 0.035) / 0.32);
-          c.style.opacity = fade ? String(1 - fade) : "";
+          const at = chars[k]![i]!;
+          const near = k === 0 ? rect.x - (at.x + at.w + drift[0]) : at.x + drift[1] - (rect.x + rect.w);
+          const fall = grow > 0 ? Math.max(late, clamp01(1 - near / gap)) : 0;
+          c.style.transform = fall ? `translate3d(0, ${fall * 110}%, 0)` : "";
+          c.style.opacity = fall ? String(1 - fall) : "";
         }),
       );
 
@@ -250,7 +255,7 @@ export function Hero() {
       portrait = t >= T.swap;
       if (portrait) match();
       else delete frame.dataset.portrait;
-      trail.current?.scatter(clamp01(t / T.morph[1]), glyph.x + glyph.w / 2, glyph.y + glyph.h / 2);
+      trail.current?.scatter(clamp01(t / T.grow[1]), tile.x + tile.w / 2, tile.y + tile.h / 2);
     };
     let slot: Rect | null = null;
     const $slot = () => (slot ??= rectOf($(".zx-hero__slot"), root));
@@ -283,7 +288,7 @@ export function Hero() {
 
   return (
     <>
-      <Scene length={2.4} build={build} label="Introduction" className="zx-hero-stage">
+      <Scene length={2.6} build={build} label="Introduction" className="zx-hero-stage">
         <div ref={stage} className="zx-hero">
           <ObjectTrail surface={stage} ref={trail} enabled={() => !transition.held && progress.current < 0.005} />
           <h1 className="zx-hero__title">
