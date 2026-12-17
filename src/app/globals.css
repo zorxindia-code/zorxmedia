@@ -213,16 +213,18 @@
   /* ---------------------------------------------------------------- hero */
   .zx-hero { position: relative; display: flex; flex-direction: column; overflow-x: clip; touch-action: pan-y; }
   .zx-hero__title {
-    position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; min-height: 100svh;
+    position: relative; z-index: 2; display: flex; flex-wrap: wrap; column-gap: 0.22em; justify-content: space-between; align-items: flex-end; align-content: flex-end; min-height: 100svh;
     padding: 0 var(--edge) max(8svh, 4.5rem); font-family: var(--font-display); font-weight: 800;
     text-transform: uppercase; font-size: 13.2vw; line-height: 0.8; letter-spacing: -0.045em; pointer-events: none;
   }
   .zx-word { white-space: nowrap; }
-  .zx-hero__tile { display: none; }
+  /* Marks the H's baseline, so the frame can be drawn exactly over the letter. */
+  .zx-hero__baseline { display: inline-block; width: 0; height: 0; }
+  .zx-hero__ink { display: none; position: absolute; inset: 0; pointer-events: none; }
   /* The opening picture is in the HTML, so the headline never has a hole in it. The frame takes over from it. */
-  .zx-hero__tile, .zx-shero__gap { position: relative; overflow: clip; background: var(--color-surface); }
-  :is(.zx-hero, .zx-shero):has([style*="transform"]:is(.zx-hero__frame, .zx-shero__frame)) :is(.zx-hero__tile, .zx-shero__gap) { visibility: hidden; }
-  :is(.zx-hero__tile, .zx-shero__gap) > img { object-fit: cover; }
+  .zx-shero__gap { position: relative; overflow: clip; background: var(--color-surface); }
+  .zx-shero:has(.zx-shero__frame[style*="transform"]) .zx-shero__gap { visibility: hidden; }
+  .zx-shero__gap > img { object-fit: cover; }
   /* Studio intro: text, line, showreel, line, caption. The second row starts 84% down
      the frame, so both lines and the caption hang from one shared grid edge. */
   .zx-studio {
@@ -275,9 +277,11 @@
 
   @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
     .zx-hero { height: 100%; overflow: clip; }
-    .zx-hero__title { position: absolute; inset: auto 0 0; min-height: 0; font-size: 11.6vw; padding-bottom: 11svh; }
+    .zx-hero__title { position: absolute; inset: auto 0 0; min-height: 0; flex-wrap: nowrap; font-size: 8.7vw; padding-bottom: 11svh;
+      /* The B's ink starts 0.06em inside its box and the S's ends 0.015em past it: even out the visible margins. */
+      padding-inline: calc(var(--edge) - 0.06em) calc(var(--edge) + 0.015em); }
     .zx-scrollcue { display: block; position: absolute; right: var(--edge); bottom: 4svh; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
-    .zx-hero__tile { display: block; width: 13vw; height: 0.72em; border-radius: var(--radius-card); }
+    .zx-hero__ink { display: block; }
     .zx-hero__frame { position: absolute; z-index: 3; inset: calc(var(--header) + 0.5rem) 0 auto; margin-inline: auto; width: min(calc(100% - 2 * var(--edge)), calc((90svh - var(--header) - 0.5rem) * 1644 / 960)); aspect-ratio: 1644 / 960; transform-origin: 0 0; will-change: transform, clip-path; }
     .zx-studio {
       --w: min(calc(var(--c) * 0.3), calc((90svh - var(--header) - 0.5rem) * 9 / 16));

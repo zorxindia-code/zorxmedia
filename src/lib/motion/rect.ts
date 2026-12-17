@@ -37,3 +37,17 @@ export function placeRect(el: HTMLElement, base: Rect, to: Rect, radius = 0) {
   el.style.transform = `translate3d(${to.x - base.x - cx * s}px, ${to.y - base.y - cy * s}px, 0) scale(${s})`;
   el.style.clipPath = `inset(${cy}px ${cx}px round ${radius / s}px)`;
 }
+
+/**
+ * Like placeRect, but the visible part is a polygon given in fractions of `to`
+ * (0,0 is its top left, 1,1 its bottom right). The content still covers `to`.
+ */
+export function placeShape(el: HTMLElement, base: Rect, to: Rect, points: [number, number][]) {
+  const s = Math.max(to.w / base.w, to.h / base.h) || 0.0001;
+  const cx = Math.max(0, (base.w - to.w / s) / 2);
+  const cy = Math.max(0, (base.h - to.h / s) / 2);
+  el.style.transform = `translate3d(${to.x - base.x - cx * s}px, ${to.y - base.y - cy * s}px, 0) scale(${s})`;
+  const w = to.w / s;
+  const h = to.h / s;
+  el.style.clipPath = `polygon(${points.map(([x, y]) => `${(cx + x * w).toFixed(2)}px ${(cy + y * h).toFixed(2)}px`).join(", ")})`;
+}

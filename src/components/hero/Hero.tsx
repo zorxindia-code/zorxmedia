@@ -1,14 +1,14 @@
 "use client";
 
-import Image, { getImageProps } from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DragStickers } from "./DragStickers";
 import { ObjectTrail, type TrailHandle } from "@/components/motion/ObjectTrail";
 import { Scene } from "@/components/motion/Scene";
 import { Media } from "@/components/media/Media";
-import { showreel, still } from "@/lib/content/site";
+import { showreel } from "@/lib/content/site";
 import { gsap } from "@/lib/motion/gsap";
-import { clamp01, easeInOutCubic, lerp, lerpRect, placeRect, rectOf, type Rect } from "@/lib/motion/rect";
+import { measureH } from "@/lib/motion/glyph";
+import { clamp01, easeInOutCubic, lerp, lerpRect, placeRect, placeShape, rectOf, type Rect } from "@/lib/motion/rect";
 import { ease } from "@/lib/motion/tokens";
 import { useMotion } from "@/lib/motion/useMotion";
 import { transition } from "@/lib/transition/engine";
@@ -21,15 +21,28 @@ const letters = (word: string) =>
     </span>
   ));
 
-const opening = { src: still("site/showreel"), alt: "", fill: true, sizes: "92vw" };
-const { srcSet } = getImageProps(opening).props;
-
 /**
- * One scroll timeline for the whole stage, in fractions of the scene:
- * the frame grows to the landscape reel, narrows onto its portrait panel,
- * lands, and only then does anything around it appear.
+ * One scroll timeline for the whole stage, in fractions of the scene.
+ * T and E retract; the H of THE becomes the frame, stretches open, lets the
+ * reel show through, loses its notches and grows into the landscape reel;
+ * the frame then narrows onto its portrait panel, lands, and only then does
+ * anything around it appear. Every value is a function of scroll position,
+ * so reversing retraces it exactly.
  */
-const T = { grow: 0.36, narrow: 0.44, land: 0.76, swap: 0.78, reveal: 0.8, done: 0.97 };
+const T = {
+  retract: [0, 0.08],
+  take: 0.05, // the frame, drawn as the H, replaces the letter
+  stretch: [0.05, 0.18],
+  ink: [0.17, 0.28], // the H's ink clears and the reel shows through it
+  close: [0.2, 0.31], // the notches above and below the crossbar close
+  open: [0.18, 0.38], // the H grows into the landscape frame
+  narrow: 0.46,
+  land: 0.76,
+  swap: 0.78,
+  reveal: 0.8,
+  done: 0.97,
+} as const;
+const span01 = (t: number, [a, b]: readonly [number, number]) => clamp01((t - a) / (b - a));
 
 /**
  * Text, lines and stickers come in on the same scrubbed timeline, after the frame
@@ -117,23 +130,48 @@ export function Hero() {
   const build = useCallback((tl: gsap.core.Timeline, root: HTMLElement) => {
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const frame = $(".zx-hero__frame");
-    const words = [...root.querySelectorAll<HTMLElement>(".zx-word")] as [HTMLElement, HTMLElement];
+    const ink = $(".zx-hero__ink");
+    const title = $(".zx-hero__title");
+    const words = [...root.querySelectorAll<HTMLElement>(".zx-word:not(.zx-the)")] as [HTMLElement, HTMLElement];
     const left = [...words[0].querySelectorAll<HTMLElement>(".zx-ch-mask")].reverse();
     const right = [...words[1].querySelectorAll<HTMLElement>(".zx-ch-mask")];
-    let box: { base: Rect; tile: Rect; slot: Rect; big: number; small: number } | null = null;
+    const [tee, aitch, ee] = [...root.querySelectorAll<HTMLElement>(".zx-the > .zx-ch-mask")] as [HTMLElement, HTMLElement, HTMLElement];
+    const moved = [frame, ...words, ...left, ...right, tee, aitch, ee];
+    type Box = { base: Rect; glyph: Rect; wide: Rect; stem: number; bar: [number, number]; big: number; tw: number; ew: number };
+    let box: Box | null = null;
 
-    // All positions come from real layout, so any size or zoom level works.
-    const measure = () => {
-      words.forEach((w) => (w.style.transform = ""));
-      frame.style.transform = frame.style.clipPath = "";
-      box = {
+    // All positions come from real layout and the real glyph, so any size or zoom works.
+    const measure = (): Box | null => {
+      moved.forEach((el) => {
+        el.style.transform = el.style.clipPath = el.style.opacity = el.style.visibility = "";
+      });
+      const cs = getComputedStyle(title);
+      const shape = measureH({ weight: cs.fontWeight, family: cs.fontFamily });
+      if (!shape) return null;
+      const fs = parseFloat(cs.fontSize) * (rectOf(title, root).w / title.offsetWidth || 1);
+      // From layout offsets inside the letter's mask, so the opening letter roll
+      // (a transform on the letter) can never shift the measurement.
+      const mask = rectOf(aitch, root);
+      const mark = $(".zx-hero__baseline");
+      const letter = { x: mask.x + (aitch.firstElementChild as HTMLElement).offsetLeft - aitch.offsetLeft };
+      const baseline = mask.y + mark.offsetTop - aitch.offsetTop;
+      const glyph = { x: letter.x + shape.left * fs, y: baseline + shape.top * fs, w: (shape.right - shape.left) * fs, h: -shape.top * fs };
+      // Stretched: taller, and much wider, so the stems visibly part.
+      const wide = { w: glyph.w * 2.6, h: glyph.h * 1.7, x: 0, y: 0 };
+      wide.x = glyph.x + glyph.w / 2 - wide.w / 2;
+      wide.y = glyph.y + glyph.h / 2 - wide.h / 2;
+      return {
         base: rectOf(frame, root),
-        tile: rectOf($(".zx-hero__tile"), root),
-        slot: rectOf($(".zx-hero__slot"), root),
+        glyph,
+        wide,
+        stem: shape.stem * fs,
+        bar: [(shape.barTop - shape.top) / -shape.top, (shape.barBottom - shape.top) / -shape.top],
         big: parseFloat(getComputedStyle(frame).borderTopLeftRadius),
-        small: parseFloat(getComputedStyle($(".zx-hero__tile")).borderTopLeftRadius),
+        tw: rectOf(tee, root).w,
+        ew: rectOf(ee, root).w,
       };
     };
+    ink.style.background = getComputedStyle(title).color;
     reveal(tl, root);
 
     // The frame narrows onto the middle panel of the landscape video, which is the reel
@@ -157,35 +195,75 @@ export function Hero() {
     };
     tall.addEventListener("playing", match);
 
+    /** An H in fractions of its box: stems of width `a`, crossbar from c0 to c1. */
+    const aitchShape = (a: number, c0: number, c1: number): [number, number][] => [
+      [0, 0], [a, 0], [a, c0], [1 - a, c0], [1 - a, 0], [1, 0],
+      [1, 1], [1 - a, 1], [1 - a, c1], [a, c1], [a, 1], [0, 1],
+    ];
+
     const draw = (t: number) => {
-      if (!box) measure();
-      const { base, tile, slot, big, small } = box!;
+      if (!box) box = measure();
+      if (!box) return;
+      const { base, glyph, wide: big, stem, bar, tw, ew } = box;
       progress.current = t;
-      const grow = easeInOutCubic(clamp01(t / T.grow));
+
+      // 1. T and E fold into the H and fade.
+      const r = easeInOutCubic(span01(t, T.retract));
+      tee.style.transform = r ? `translate3d(${r * tw * 0.35}px, 0, 0) scale(${1 - r * 0.35})` : "";
+      ee.style.transform = r ? `translate3d(${-r * ew * 0.35}px, 0, 0) scale(${1 - r * 0.35})` : "";
+      tee.style.opacity = ee.style.opacity = r ? String(1 - r) : "";
+
+      // 2. The H stretches; 3. it opens into the frame; 4. the frame narrows to portrait.
+      const st = easeInOutCubic(span01(t, T.stretch));
+      const op = easeInOutCubic(span01(t, T.open));
+      const cl = easeInOutCubic(span01(t, T.close));
       const shrink = easeInOutCubic(clamp01((t - T.narrow) / (T.land - T.narrow)));
-      const r = shrink > 0 ? lerpRect(base, slot, shrink) : lerpRect(tile, base, grow);
-      placeRect(frame, base, r, lerp(small, big, grow));
-      words[0].style.transform = `translate3d(${lerp(tile.x, base.x, grow) - tile.x}px, 0, 0)`;
-      words[1].style.transform = `translate3d(${lerp(tile.x + tile.w, base.x + base.w, grow) - tile.x - tile.w}px, 0, 0)`;
+      const held = lerpRect(glyph, big, st);
+      const rect = shrink > 0 ? lerpRect(base, $slot(), shrink) : lerpRect(held, base, op);
+      const taken = t >= T.take;
+      frame.style.visibility = taken ? "" : "hidden";
+      aitch.style.visibility = taken ? "hidden" : "";
+      if (cl < 1) {
+        const sw = lerp(stem, stem * 1.5, st);
+        const a = sw / held.w;
+        const c0 = lerp(lerp(bar[0], bar[0] * 0.88, st), 0, cl);
+        const c1 = lerp(lerp(bar[1], 1 - (1 - bar[1]) * 0.88, st), 1, cl);
+        placeShape(frame, base, rect, aitchShape(a, c0, c1));
+      } else {
+        // Square corners at the moment the notches close, rounding as it grows.
+        const round = easeInOutCubic(clamp01((t - T.close[1]) / (T.open[1] - T.close[1])));
+        placeRect(frame, base, rect, box.big * round);
+      }
+      ink.style.opacity = String(1 - span01(t, T.ink));
+
+      // BEYOND and FRAMES keep clear of the growing frame, then fall away and fade.
+      const edge = shrink > 0 ? base : rect;
+      words[0].style.transform = `translate3d(${Math.min(0, edge.x - glyph.x)}px, 0, 0)`;
+      words[1].style.transform = `translate3d(${Math.max(0, edge.x + edge.w - glyph.x - glyph.w)}px, 0, 0)`;
       [left, right].forEach((side) =>
         side.forEach((c, i) => {
-          const fall = clamp01((grow - 0.08 - i * 0.06) / 0.4);
+          const fall = clamp01((op - 0.08 - i * 0.06) / 0.4);
           c.style.transform = fall ? `translate3d(0, ${420 * fall * fall}%, 0)` : "";
+          c.style.opacity = fall ? String(1 - fall) : "";
         }),
       );
-      // The line is drawn once the frame has all but landed, and leaves before it grows.
+
+      // The portrait reel waits under the frame once it starts to narrow.
       frame.toggleAttribute("data-near", t > T.narrow - 0.04);
       portrait = t >= T.swap;
       if (portrait) match();
       else delete frame.dataset.portrait;
-      trail.current?.scatter(clamp01(t / 0.42), tile.x + tile.w / 2, tile.y + tile.h / 2);
+      trail.current?.scatter(clamp01(t / T.open[1]), glyph.x + glyph.w / 2, glyph.y + glyph.h / 2);
     };
+    let slot: Rect | null = null;
+    const $slot = () => (slot ??= rectOf($(".zx-hero__slot"), root));
 
     const state = { t: 0 };
     tl.fromTo(state, { t: 0 }, { t: 1, duration: 1, onUpdate: () => draw(state.t) }, 0);
 
     const remeasure = () => {
       box = null;
+      slot = null;
       draw(state.t);
     };
     const observer = new ResizeObserver(remeasure);
@@ -200,24 +278,28 @@ export function Hero() {
       delete frame.dataset.near;
       progress.current = 0;
       trail.current?.scatter(0, 0, 0);
-      [frame, ...words, ...left, ...right].forEach((el) => {
-        el.style.transform = "";
-        el.style.clipPath = "";
+      [...moved, ink].forEach((el) => {
+        el.style.transform = el.style.clipPath = el.style.opacity = el.style.visibility = "";
       });
     };
   }, []);
 
   return (
     <>
-      <link rel="preload" as="image" imageSrcSet={srcSet} imageSizes={opening.sizes} media="(min-width: 900px)" fetchPriority="high" />
-      <Scene length={2.3} build={build} label="Introduction" className="zx-hero-stage">
+      <Scene length={2.8} build={build} label="Introduction" className="zx-hero-stage">
         <div ref={stage} className="zx-hero">
           <ObjectTrail surface={stage} ref={trail} enabled={() => !transition.held && progress.current < 0.005} />
           <h1 className="zx-hero__title">
-            <span className="sr-only">Bold frames</span>
-            <span aria-hidden className="zx-word">{letters("BOLD")}</span>
-            <span aria-hidden className="zx-hero__tile">
-              <Image {...opening} alt="" decoding="sync" />
+            <span className="sr-only">Beyond the frames</span>
+            <span aria-hidden className="zx-word">{letters("BEYOND")}</span>
+            <span aria-hidden className="zx-word zx-the">
+              {letters("T")}
+              <span className="zx-ch-mask">
+                <span className="zx-letter">
+                  H<span className="zx-hero__baseline" />
+                </span>
+              </span>
+              {letters("E")}
             </span>
             <span aria-hidden className="zx-word">{letters("FRAMES")}</span>
           </h1>
@@ -229,6 +311,7 @@ export function Hero() {
               <Media folder="site/showreel-portrait" motion="visible" sizes="(min-width: 640px) 30vw, 60vw" className="zx-studio__tall" />
               <span aria-hidden className="zx-studio__panel" />
               <span aria-hidden className="zx-play" />
+              <span aria-hidden className="zx-hero__ink" />
             </button>
             <DragStickers canvas={studio} />
             <span aria-hidden className="zx-studio__line is-right" />
