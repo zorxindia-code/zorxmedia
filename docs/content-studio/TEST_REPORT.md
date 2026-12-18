@@ -8,7 +8,7 @@ Branch `feature/content-studio`. Status: **partly tested**. Comprehensive testin
 - MongoDB 8 (`mongod` from Homebrew) on port 27018, database `zorx_cms_test`.
 - Storage: the `moto` S3 emulator on port 9100 standing in for R2, plus `local-test/public-proxy.mjs` on 9101 acting as R2's public bucket URL (moto refuses unsigned reads, unlike a public R2 bucket).
 - Test media made with ffmpeg: 3000×2000 JPG, 1600×2400 PNG, 1644×960 and 1080×1920 H.264 reels, a 1920×1080 clip without fast start, a 105 MB 45 Mbps film (multipart), an HEVC `.mov`.
-- Scripts: `docs/content-studio/local-test/` (`e2e-1.mjs`, `e2e-2.mjs`, `e2e-refresh.mjs`, `local.env`).
+- Scripts: `docs/content-studio/local-test/` (`e2e-1.mjs`, `e2e-2.mjs`, `e2e-refresh.mjs`, `local.env`). Create the test admin with `npm run studio -- create-admin --email admin@studio.test --name "Test Admin"` and run the scripts with `STUDIO_TEST_PASSWORD` set to its password, and `MEDIA_DIR` pointing at the test media.
 
 No real Atlas or R2 account was used: none has been set up yet.
 
