@@ -10,6 +10,8 @@ import { PartOf } from "@/components/site/ContactLinks";
 import { Credits } from "@/components/site/Credits";
 import { Logo } from "@/components/site/Logo";
 import { Sticker } from "@/components/site/Sticker";
+import { CmsImage } from "@/components/media/CmsImage";
+import { teamView } from "@/lib/cms/public";
 import { reel } from "@/lib/content/site";
 
 export const metadata: Metadata = { title: "About", description: "A small crew that plans, shoots and edits video, photography, drone and social media content." };
@@ -21,7 +23,8 @@ const values = [
   { name: "Made to last", text: "Work that still holds up after the campaign has ended." },
 ];
 
-export default function Page() {
+export default async function Page() {
+  const team = await teamView();
   return (
     <main>
       <section className="zx-about">
@@ -59,6 +62,33 @@ export default function Page() {
           ))}
         </Reveal>
       </section>
+
+      {team.length > 0 && (
+        <section className="zx-section zx-wrap" aria-labelledby="crew">
+          <SplitHeading className="zx-display mb-12 text-[length:var(--text-d1)]">The crew</SplitHeading>
+          <Reveal kind="stagger" className="zx-crew">
+            {team.map((m) => (
+              <figure key={m.id}>
+                <div className="zx-crew__photo">{m.photo && <CmsImage pic={m.photo} sizes="(min-width: 900px) 25vw, 50vw" alt={m.photo.alt || m.name} />}</div>
+                <figcaption>
+                  <h3>{m.name}</h3>
+                  {m.role && <p className="text-muted">{m.role}</p>}
+                  {m.bio && <p className="zx-crew__bio">{m.bio}</p>}
+                  {m.links.length > 0 && (
+                    <p className="zx-crew__links">
+                      {m.links.map((l) => (
+                        <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="zx-link">
+                          {l.label || new URL(l.url).hostname}
+                        </a>
+                      ))}
+                    </p>
+                  )}
+                </figcaption>
+              </figure>
+            ))}
+          </Reveal>
+        </section>
+      )}
 
       <section className="zx-section zx-wrap relative">
         <SplitHeading className="zx-display mx-auto max-w-[12em] text-center text-[length:var(--text-d1)]">Good pictures start with good listening</SplitHeading>

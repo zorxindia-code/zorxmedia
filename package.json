@@ -14,15 +14,20 @@
     "lint": "eslint .",
     "test": "playwright test",
     "assets": "python3 scripts/make-placeholders.py",
-    "measure": "node scripts/measure.mjs"
+    "measure": "node scripts/measure.mjs",
+    "studio": "tsx --conditions=react-server scripts/studio.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "aws4fetch": "^1.0.20",
     "gsap": "^3.15.1",
     "lenis": "^1.3.30",
+    "mongodb": "^7.10.1",
     "next": "^16.5.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
@@ -33,6 +38,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.1",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "~6.0"
   }
 }

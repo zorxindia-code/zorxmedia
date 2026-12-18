@@ -4,9 +4,11 @@ import { useCallback } from "react";
 import { Media } from "@/components/media/Media";
 import { Scene } from "@/components/motion/Scene";
 import type { Service } from "@/lib/content/site";
+import type { Pic } from "@/lib/cms/view";
 import type { gsap } from "@/lib/motion/gsap";
 
-export function WhatWeDo({ service }: { service: Service }) {
+/** `gallery`: pictures chosen in the Content Studio, used in order in place of the built-in ones. */
+export function WhatWeDo({ service, gallery = [] }: { service: Service; gallery?: Pic[] }) {
   const build = useCallback((tl: gsap.core.Timeline, stage: HTMLElement) => {
     const items = [...stage.querySelectorAll<HTMLElement>(".zx-do__item")];
     const pics = [...stage.querySelectorAll<HTMLElement>(".zx-do__pics > *")];
@@ -34,7 +36,7 @@ export function WhatWeDo({ service }: { service: Service }) {
         <ul>
           {service.does.map((d, i) => (
             <li key={d.name} className="zx-do__item">
-              <Media folder={`services/${service.slug}`} n={i + 2} sizes="90vw" className="zx-do__inline" />
+              <Media folder={`services/${service.slug}`} n={i + 2} sizes="90vw" className="zx-do__inline" pic={gallery[i]} />
               <h3 className="zx-display">{d.name}</h3>
               <div>
                 <p>{d.text}</p>
@@ -45,7 +47,7 @@ export function WhatWeDo({ service }: { service: Service }) {
       </div>
       <div className="zx-do__pics" aria-hidden>
         {service.does.map((d, i) => (
-          <Media key={d.name} folder={`services/${service.slug}`} n={i + 2} sizes="55vw" />
+          <Media key={d.name} folder={`services/${service.slug}`} n={i + 2} sizes="55vw" pic={gallery[i]} />
         ))}
       </div>
     </Scene>

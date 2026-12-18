@@ -7,9 +7,8 @@ import { IntroLoader } from "@/components/layout/IntroLoader";
 import { PageLoader } from "@/components/layout/PageLoader";
 import { LabProbe } from "@/components/lab/LabProbe";
 import { Dock } from "@/components/site/Dock";
+import { SiteShell } from "@/components/layout/SiteShell";
 import { organization, SITE } from "@/lib/content/site";
-import { MediaProvider } from "@/providers/MediaProvider";
-import { TransitionProvider } from "@/providers/TransitionProvider";
 import "./globals.css";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "block" });
@@ -44,22 +43,20 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
-        <IntroLoader />
         {process.env.VERCEL_ENV !== "production" && <LabProbe />}
-        <MediaProvider>
-          <TransitionProvider
-            chrome={
-              <>
-                <Header />
-                <Dock />
-                <PageLoader />
-              </>
-            }
-          >
-            {children}
-            <Footer />
-          </TransitionProvider>
-        </MediaProvider>
+        <SiteShell
+          intro={<IntroLoader />}
+          chrome={
+            <>
+              <Header />
+              <Dock />
+              <PageLoader />
+            </>
+          }
+          footer={<Footer />}
+        >
+          {children}
+        </SiteShell>
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 import "server-only";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import type { ProjectExtras } from "@/lib/cms/view";
 import { projects, type Project } from "./site";
 
 /**
@@ -10,7 +11,8 @@ import { projects, type Project } from "./site";
  *   public/projects/<slug>/film.mp4         adds the Play button
  * Any of webp, avif, jpg, jpeg or png. Read at build time.
  */
-export type ProjectEntry = Project & { number: number; cover?: string; gallery: string[]; film?: string };
+/** Built-in samples and Content Studio projects share this shape; the studio fills the extras. */
+export type ProjectEntry = Project & ProjectExtras & { number: number; cover?: string; gallery: string[]; film?: string };
 
 const image = /\.(webp|avif|jpe?g|png)$/i;
 
@@ -22,6 +24,7 @@ export function getProjects(): ProjectEntry[] {
     const cover = files.find((f) => /^cover\./i.test(f) && image.test(f));
     return {
       ...p,
+      placeholder: true,
       number: i + 1,
       cover: cover && url(cover),
       gallery: files.filter((f) => /^\d+/.test(f) && image.test(f)).map(url),

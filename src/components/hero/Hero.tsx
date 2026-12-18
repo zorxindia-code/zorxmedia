@@ -6,6 +6,7 @@ import { ObjectTrail, type TrailHandle } from "@/components/motion/ObjectTrail";
 import { Scene } from "@/components/motion/Scene";
 import { Media } from "@/components/media/Media";
 import { showreel } from "@/lib/content/site";
+import type { ShowreelView } from "@/lib/cms/view";
 import { gsap } from "@/lib/motion/gsap";
 import { measureH } from "@/lib/motion/glyph";
 import { clamp01, easeInOutCubic, lerp, lerpRect, placeRect, placeShape, rectOf, type Rect } from "@/lib/motion/rect";
@@ -71,7 +72,9 @@ function settle(tl: gsap.core.Timeline, root: HTMLElement) {
     .fromTo(root.querySelectorAll(".zx-pin__turn"), { scale: 0.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: unit * 0.8, ease: "back.out(1.8)", stagger: unit * 0.3 }, at + unit * 0.4);
 }
 
-export function Hero() {
+/** `reel`: showreel media published in the Content Studio. Only the files change; every animation stays the same. */
+export function Hero({ reel }: { reel?: ShowreelView | null }) {
+  const film = reel?.film ? { src: reel.film.src, poster: reel.film.poster?.src ?? "", title: "ZORX Media showreel", ratio: reel.film.width / reel.film.height } : showreel;
   const stage = useRef<HTMLDivElement>(null);
   const studio = useRef<HTMLDivElement>(null);
   const trail = useRef<TrailHandle>(null);
@@ -308,9 +311,9 @@ export function Hero() {
           <div ref={studio} className="zx-studio">
             <p className="zx-hero__intro">ZORX Media makes video, photography, drone and social media content <strong>for people with something to show.</strong></p>
             <span aria-hidden className="zx-studio__line is-left" />
-            <button type="button" className="zx-hero__frame" data-cursor="play" aria-label="Play the ZORX Media showreel" onClick={(e) => openFilm(showreel, e.currentTarget, e.currentTarget.querySelector<HTMLElement>(".zx-studio__panel"))}>
-              <Media folder="site/showreel" motion="visible" sizes="92vw" className="size-full zx-studio__wide" />
-              <Media folder="site/showreel-portrait" motion="visible" sizes="(min-width: 640px) 30vw, 60vw" className="zx-studio__tall" />
+            <button type="button" className="zx-hero__frame" data-cursor="play" aria-label="Play the ZORX Media showreel" onClick={(e) => openFilm(film, e.currentTarget, e.currentTarget.querySelector<HTMLElement>(".zx-studio__panel"))}>
+              <Media folder="site/showreel" motion="visible" sizes="92vw" className="size-full zx-studio__wide" clip={reel?.wide} />
+              <Media folder="site/showreel-portrait" motion="visible" sizes="(min-width: 640px) 30vw, 60vw" className="zx-studio__tall" clip={reel?.tall} />
               <span aria-hidden className="zx-studio__panel" />
               <span aria-hidden className="zx-play" />
               <span aria-hidden className="zx-hero__ink" />

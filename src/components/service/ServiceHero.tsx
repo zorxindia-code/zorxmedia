@@ -2,14 +2,18 @@
 
 import Image from "next/image";
 import { useCallback } from "react";
+import { CmsImage } from "@/components/media/CmsImage";
 import { Media } from "@/components/media/Media";
+import type { Shown } from "@/lib/cms/view";
 import { Scene } from "@/components/motion/Scene";
 import { still, type Service } from "@/lib/content/site";
 import type { gsap } from "@/lib/motion/gsap";
 import { clamp01, easeInOutCubic, lerp, lerpRect, placeRect, rectOf, type Rect } from "@/lib/motion/rect";
 
 /** The gap in the headline holds a picture that grows to fill the screen. */
-export function ServiceHero({ service }: { service: Service }) {
+/** `cover`: the picture or video chosen in the Content Studio; the built-in one otherwise. */
+export function ServiceHero({ service, cover }: { service: Service; cover?: Shown | null }) {
+  const pic = cover?.kind === "image" ? cover.pic : cover?.kind === "video" ? cover.clip.poster : null;
   const build = useCallback((tl: gsap.core.Timeline, stage: HTMLElement) => {
     const frame = stage.querySelector<HTMLElement>(".zx-shero__frame")!;
     const gap = stage.querySelector<HTMLElement>(".zx-shero__gap")!;
@@ -58,7 +62,7 @@ export function ServiceHero({ service }: { service: Service }) {
         <span aria-hidden className="zx-shero__line is-mid">
           <span data-side="-1">{left.trim()}</span>
           <span className="zx-shero__gap">
-            <Image src={still(`services/${service.slug}`)} alt="" fill sizes="92vw" loading="eager" decoding="sync" />
+            {pic ? <CmsImage pic={pic} sizes="92vw" eager alt="" /> : <Image src={still(`services/${service.slug}`)} alt="" fill sizes="92vw" loading="eager" decoding="sync" />}
           </span>
           {right.trim() && <span data-side="1">{right.trim()}</span>}
         </span>
@@ -66,7 +70,7 @@ export function ServiceHero({ service }: { service: Service }) {
           {service.title[2]}
         </span>
       </h1>
-      <Media folder={`services/${service.slug}`} motion="visible" eager sizes="92vw" className="zx-shero__frame" />
+      <Media folder={`services/${service.slug}`} motion="visible" eager sizes="92vw" className="zx-shero__frame" pic={pic} clip={cover?.kind === "video" ? cover.clip : null} />
     </Scene>
   );
 }

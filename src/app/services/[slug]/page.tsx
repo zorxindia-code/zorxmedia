@@ -8,7 +8,8 @@ import { WhatWeDo } from "@/components/service/WhatWeDo";
 import { CallToAction } from "@/components/site/CallToAction";
 import { CardRows } from "@/components/work/CardRows";
 import { WorkCard } from "@/components/work/WorkCard";
-import { getProjects } from "@/lib/content/projects";
+import { PlayReel } from "@/components/media/PlayReel";
+import { serviceView, siteProjects } from "@/lib/cms/public";
 import { services, type StickerName } from "@/lib/content/site";
 import { TransitionLink } from "@/providers/TransitionProvider";
 
@@ -25,7 +26,8 @@ export const generateStaticParams = () => services.map(({ slug }) => ({ slug }))
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const s = services.find((x) => x.slug === slug);
-  return { title: s?.name, description: s?.line };
+  const view = s ? await serviceView(slug) : null;
+  return { title: s?.name, description: view?.description ?? s?.line };
 }
 
 export default async function Page({ params }: Props) {
@@ -33,15 +35,24 @@ export default async function Page({ params }: Props) {
   const service = services.find((s) => s.slug === slug);
   if (!service) notFound();
   const [title, sticker] = closing[slug]!;
-  const work = getProjects().filter((p) => p.services.includes(slug)).slice(0, 3);
+  const view = await serviceView(slug);
+  const all = await siteProjects();
+  // Projects chosen in the studio come first, then the newest live ones for this service.
+  const picked = (view?.related ?? []).map((id) => all.find((p) => p.id === id)).filter((p) => p !== undefined);
+  const work = [...picked, ...all.filter((p) => p.services.includes(slug) && !picked.includes(p))].slice(0, 3);
   return (
     <main>
-      <ServiceHero key={slug} service={service} />
+      <ServiceHero key={slug} service={service} cover={view?.cover} />
       <section className="zx-section zx-narrow">
-        <WordFill className="zx-statement text-center">{service.statement}</WordFill>
+        <WordFill className="zx-statement text-center">{view?.description ?? service.statement}</WordFill>
+        {view?.promo && (
+          <div data-film-frame className="zx-service__promo">
+            <PlayReel film={{ src: view.promo.src, poster: view.promo.poster?.src ?? "", title: `${service.name} film`, ratio: view.promo.width / view.promo.height }} label={`Watch the ${service.name.toLowerCase()} film`} />
+          </div>
+        )}
       </section>
       <div className="pt-[var(--section)]">
-        <WhatWeDo service={service} />
+        <WhatWeDo service={service} gallery={view?.gallery} />
       </div>
       <SetPiece set={service.set} />
       <section className="zx-section zx-wrap">
