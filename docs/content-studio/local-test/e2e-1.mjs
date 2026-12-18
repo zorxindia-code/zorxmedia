@@ -18,7 +18,7 @@ await page.goto(`${B}/admin/projects`);
 ok(page.url().includes("/admin/login"), `signed-out /admin/projects goes to login (${new URL(page.url()).pathname}${new URL(page.url()).search})`);
 
 // wrong password
-await page.getByLabel("Email").fill("admin@studio.test");
+await page.getByLabel("Email").fill(process.env.STUDIO_TEST_EMAIL ?? "admin@studio.test");
 await page.getByLabel("Password").fill("wrong-password-123");
 await page.getByRole("button", { name: /sign in/i }).click();
 await page.waitForTimeout(1500);
@@ -26,7 +26,7 @@ const err = await page.locator(".zs-note, [role=alert]").first().textContent().c
 ok(page.url().includes("/admin/login") && Boolean(err), `wrong password refused: "${err?.trim()}"`);
 
 // right password, lands on the page asked for
-await page.getByLabel("Password").fill("Studio-test-2026!");
+await page.getByLabel("Password").fill(process.env.STUDIO_TEST_PASSWORD);
 await page.getByRole("button", { name: /sign in/i }).click();
 await page.waitForURL(/\/admin\/projects/, { timeout: 15000 });
 ok(true, "signed in and returned to /admin/projects");

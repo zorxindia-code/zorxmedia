@@ -14,8 +14,8 @@ page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => m.type() === "error" && !/Failed to load resource: the server responded with a status of 404/.test(m.text()) && errors.push(m.text()));
 
 await page.goto(`${B}/admin/login`);
-await page.getByLabel("Email").fill("admin@studio.test");
-await page.getByLabel("Password").fill("Studio-test-2026!");
+await page.getByLabel("Email").fill(process.env.STUDIO_TEST_EMAIL ?? "admin@studio.test");
+await page.getByLabel("Password").fill(process.env.STUDIO_TEST_PASSWORD);
 await page.getByRole("button", { name: /sign in/i }).click();
 await page.waitForURL(`${B}/admin`);
 
