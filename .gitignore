@@ -12,3 +12,7 @@ playwright-report/
 
 # Third-party reference material: internal only, never commit or deploy
 docs/reference-captures/
+
+# Camera masters: read by scripts/make-project-media.sh, never committed or deployed.
+# The web versions live in public/projects/<slug>/.
+public/videos/

@@ -1,6 +1,6 @@
 import { expect, expectClean, heading, open, settled, test } from "./helpers";
 
-const routes = ["/", "/work", "/work/open-water", "/services/film", "/services/photography", "/services/aerial", "/services/social", "/about", "/contact"];
+const routes = ["/", "/work", "/work/never-say-no", "/services/film", "/services/photography", "/services/aerial", "/services/social", "/about", "/contact"];
 
 test("every page loads clean at desktop and phone widths, with the logo", async ({ page }) => {
   for (const [width, height] of [[1440, 900], [390, 844]] as const) {
@@ -27,20 +27,20 @@ test("preloader runs once per session on desktop", async ({ page }) => {
 
 test("card opens its project, next project sweeps in, back and forward return", async ({ page }) => {
   await open(page, "/work");
-  await page.locator('a[href="/work/street-motion"]').click();
-  await expect(heading(page)).toHaveText(/Street Motion/);
+  await page.locator('a[href="/work/urban-crumb"]').click();
+  await expect(heading(page)).toHaveText(/Urban Crumb/);
   await expectClean(page);
   await page.locator("[data-card]", { hasText: "Next project" }).click();
-  await expect(page).toHaveURL(/open-water$/);
-  await expect(heading(page)).toHaveText(/Open Water/);
+  await expect(page).toHaveURL(/never-say-no$/);
+  await expect(heading(page)).toHaveText(/Never Say No/);
   await expectClean(page);
   await page.goBack();
-  await expect(heading(page)).toHaveText(/Street Motion/);
+  await expect(heading(page)).toHaveText(/Urban Crumb/);
   await page.goForward();
-  await expect(heading(page)).toHaveText(/Open Water/);
+  await expect(heading(page)).toHaveText(/Never Say No/);
   await expectClean(page);
   await page.goBack();
-  await expect(heading(page)).toHaveText(/Street Motion/);
+  await expect(heading(page)).toHaveText(/Urban Crumb/);
   await expectClean(page);
   await page.goBack();
   await expect(heading(page)).toHaveText("Made to be watched");
@@ -60,10 +60,10 @@ test("pause control stops every loop and is remembered", async ({ page }) => {
 });
 
 test("filter from a service page, dropdown menu and phone menu", async ({ page }) => {
-  await open(page, "/work?service=aerial");
-  await expect(page.locator(".zx-grid > li")).toHaveCount(3);
+  await open(page, "/work?service=social");
+  await expect(page.locator(".zx-grid > li")).toHaveCount(12);
   await page.getByRole("button", { name: /^All/ }).click();
-  await expect(page.locator(".zx-grid > li")).toHaveCount(9);
+  await expect(page.locator(".zx-grid > li")).toHaveCount(18);
   await page.locator(".zx-drop-root button").click();
   await page.locator('.zx-drop a[href="/services/aerial"]').click();
   await expect(page).toHaveURL(/aerial$/);
@@ -112,13 +112,14 @@ test("one service is active at a time, and rests clean after fast passes", async
   await expect(code).toHaveText("00:00:00:00");
 });
 
-test("project covers are numbered placeholders, not photos", async ({ page }) => {
-  for (const route of ["/", "/work", "/work/open-water"]) {
+test("project covers are real photos, not numbered placeholders", async ({ page }) => {
+  for (const route of ["/", "/work", "/work/never-say-no"]) {
     await open(page, route);
     const cards = page.locator("[data-card]");
     expect(await cards.count()).toBeGreaterThan(0);
-    await expect(cards.locator("img, video")).toHaveCount(0);
-    await expect(cards.first().locator(".zx-pp__n")).toHaveText(/Project \d\d/i);
+    await expect(cards.first().locator("img")).toBeVisible();
+    // Every live project ships a cover, so no card falls back to the numbered placeholder.
+    await expect(page.locator(".zx-pp__n")).toHaveCount(0);
   }
 });
 

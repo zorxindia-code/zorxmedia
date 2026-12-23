@@ -9,7 +9,7 @@ const sizes = [
   [390, 844],
   [360, 740],
 ] as const;
-const routes = ["/", "/work", "/work/open-water", "/services/film", "/services/photography", "/services/social", "/about", "/contact"];
+const routes = ["/", "/work", "/work/never-say-no", "/services/film", "/services/photography", "/services/social", "/about", "/contact"];
 
 for (const [width, height] of sizes) {
   test(`${width}px: no overflow, clipped text or small targets`, async ({ page }) => {

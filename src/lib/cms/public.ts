@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { getProjects as staticProjects, type ProjectEntry } from "@/lib/content/projects";
+import { featured } from "@/lib/content/site";
 import { collections } from "./db";
 import { dbConfigured } from "./env";
 import type { ProjectContent } from "./model";
@@ -108,7 +109,11 @@ const readFeatured = unstable_cache(
 /** Up to four projects for the homepage: the chosen ones first, then the next in order. */
 export async function featuredProjects(): Promise<ProjectEntry[]> {
   const all = await siteProjects();
-  if (!dbConfigured()) return all.slice(0, 4);
+  // Without a database the homepage four come from site.ts, not from the top of /work.
+  if (!dbConfigured()) {
+    const picked = featured.map((slug) => all.find((p) => p.slug === slug)).filter((p): p is ProjectEntry => Boolean(p));
+    return [...picked, ...all.filter((p) => !picked.includes(p))].slice(0, 4);
+  }
   const ids = await readFeatured();
   const chosen = ids.map((id) => all.find((p) => p.id === id)).filter((p): p is ProjectEntry => Boolean(p));
   return [...chosen, ...all.filter((p) => !chosen.includes(p))].slice(0, 4);

@@ -134,9 +134,9 @@ test("card media flies to the project page and back returns to the card", async 
   await open(page, "/work");
   await scrollTo(page, 600);
   const left = await y(page);
-  await page.evaluate(() => document.querySelector<HTMLElement>('a[href$="/blue-hour"]')!.click());
+  await page.evaluate(() => document.querySelector<HTMLElement>('a[href$="/dubai-halloween"]')!.click());
   await expect(page.locator(".zx-flyer")).toHaveCount(1);
-  await expect(heading(page)).toHaveText(/Blue Hour/);
+  await expect(heading(page)).toHaveText(/Halloween in the Community/);
   await expectClean(page);
   await expect(page.locator("[data-flight-target]")).toBeVisible();
   await page.goBack();
